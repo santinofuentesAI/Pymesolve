@@ -1,7 +1,7 @@
 import { fondos } from "@stellar-scaffold/app-lib/clients"
-import type { Jar } from "fondos"
-import type { SignTransactionFn } from "../cavos/context"
-import type { JarName } from "./api"
+import { type Jar } from "fondos"
+import { type SignTransactionFn } from "../cavos/context"
+import { type JarName } from "./api"
 
 export const STROOP = 10_000_000
 
@@ -11,7 +11,9 @@ type Simulated = {
 		unwrapErr?: () => { message?: string }
 		unwrap?: () => unknown
 	}
-	signAndSend: (opts: { signTransaction: SignTransactionFn }) => Promise<unknown>
+	signAndSend: (opts: {
+		signTransaction: SignTransactionFn
+	}) => Promise<unknown>
 }
 
 export function usdcToStroops(whole: number): bigint {
@@ -46,7 +48,10 @@ function errText(tx: Simulated): string | null {
 	return tx.result.unwrapErr?.().message || "La red rechazó la operación."
 }
 
-export async function firmar(tx: Simulated, signTransaction: SignTransactionFn) {
+export async function firmar(
+	tx: Simulated,
+	signTransaction: SignTransactionFn,
+) {
 	const message = errText(tx)
 	if (message) throw new Error(message)
 	await tx.signAndSend({ signTransaction })
@@ -55,13 +60,15 @@ export async function firmar(tx: Simulated, signTransaction: SignTransactionFn) 
 export async function leerFondo(address?: string) {
 	const abiertaTx = await fondos.abierta()
 	const abierta = Boolean(abiertaTx.result)
-	const [sacosTx, fleteTx, adelantoTx, saldoTx, apartadoTx] = await Promise.all([
-		fondos.jar_de({ jar: chainJar("sacos") }),
-		fondos.jar_de({ jar: chainJar("flete") }),
-		fondos.jar_de({ jar: chainJar("adelanto") }),
-		fondos.saldo(),
-		fondos.apartado(),
-	])
+	const [sacosTx, fleteTx, adelantoTx, saldoTx, apartadoTx] = await Promise.all(
+		[
+			fondos.jar_de({ jar: chainJar("sacos") }),
+			fondos.jar_de({ jar: chainJar("flete") }),
+			fondos.jar_de({ jar: chainJar("adelanto") }),
+			fondos.saldo(),
+			fondos.apartado(),
+		],
+	)
 	const base = {
 		abierta,
 		sacos: stroopsToUsdc(sacosTx.result),
@@ -75,7 +82,10 @@ export async function leerFondo(address?: string) {
 		esSocio: false,
 	}
 	if (!abierta) return base
-	const [asientoTx, tesoreraTx] = await Promise.all([fondos.asiento(), fondos.tesorera()])
+	const [asientoTx, tesoreraTx] = await Promise.all([
+		fondos.asiento(),
+		fondos.tesorera(),
+	])
 	base.asiento = String(asientoTx.result)
 	base.tesorera = String(tesoreraTx.result)
 	if (!address) return base

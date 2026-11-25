@@ -9,7 +9,8 @@ description:
   import from @stellar-scaffold/app-lib, or the dev server/contract build fails.
 license: Apache-2.0
 metadata:
-  scaffold-cli: "stellar-scaffold-cli 0.0.28 (config v2: scaffold.yml, network testnet)"
+  scaffold-cli:
+    "stellar-scaffold-cli 0.0.28 (config v2: scaffold.yml, network testnet)"
   stellar-cli: ">=27"
 ---
 
@@ -43,8 +44,18 @@ app/src/trustless/            Trustless Work escrow integration (see trustless-w
 npm start            # from repo root: `stellar scaffold watch --build-clients` + `vite` (http://localhost:5173)
 ```
 
-- The working network is **testnet** (`STELLAR_NETWORK=testnet` in `app/.env`). Do not use `local`: that starts Docker. Ignore a leftover "Starting local Stellar Docker container…" line if it appears. The app runs on **http://localhost:5173** (`strictPort`); if the port is busy, stop the other server. On first run it creates + funds the `me` deployer account, compiles the contracts in `scaffold.yml`, deploys them to testnet, and generates clients into `app-lib/clients/`. First run: ~1–2 min. Vite may show "Failed to resolve import @stellar-scaffold/app-lib/clients" until that finishes: wait.
-- Saving a `.rs` file, `Cargo.toml` or `scaffold.yml` triggers a rebuild. A changed Wasm upgrades a contract that has `upgrade`, or deploys a new id otherwise. Changing only constructor `args` does not redeploy. Saves during a rebuild can be missed: save again.
+- The working network is **testnet** (`STELLAR_NETWORK=testnet` in `app/.env`).
+  Do not use `local`: that starts Docker. Ignore a leftover "Starting local
+  Stellar Docker container…" line if it appears. The app runs on
+  **http://localhost:5173** (`strictPort`); if the port is busy, stop the other
+  server. On first run it creates + funds the `me` deployer account, compiles
+  the contracts in `scaffold.yml`, deploys them to testnet, and generates
+  clients into `app-lib/clients/`. First run: ~1–2 min. Vite may show "Failed to
+  resolve import @stellar-scaffold/app-lib/clients" until that finishes: wait.
+- Saving a `.rs` file, `Cargo.toml` or `scaffold.yml` triggers a rebuild. A
+  changed Wasm upgrades a contract that has `upgrade`, or deploys a new id
+  otherwise. Changing only constructor `args` does not redeploy. Saves during a
+  rebuild can be missed: save again.
 - Run Scaffold CLI commands **from `app/`** (or via the npm scripts), because
   `app/.env` sets `XDG_CONFIG_HOME=".config"` relative to the current directory.
 
@@ -59,8 +70,8 @@ build+deploy+clients), `npm run contracts:test` (`cargo test`), `npm run check`
    `name`/`description`. Write it with the `soroban-contracts` skill. Run
    `cargo test -p <crate-name>`.
 2. Register it in `scaffold.yml` under `contracts:`. The key is the client name
-   (this repo uses the crate name). `source` is the crate's `package.name`.
-   List `testnet` (and `staging` if it should exist there):
+   (this repo uses the crate name). `source` is the crate's `package.name`. List
+   `testnet` (and `staging` if it should exist there):
    ```yaml
    my-contract:
      type: workspace
@@ -91,8 +102,8 @@ lists examples;
 copies one (OpenZeppelin `oz/*` ones may need extra `[workspace.dependencies]`
 such as `stellar-contract-utils = "0.7.2"`; `stellar/*` examples currently fail
 on version mismatch). `--from-wizard` opens
-https://wizard.openzeppelin.com/stellar. `generate` never edits
-`scaffold.yml`: do step 2 yourself.
+https://wizard.openzeppelin.com/stellar. `generate` never edits `scaffold.yml`:
+do step 2 yourself.
 
 ## Calling contracts from React
 

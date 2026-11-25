@@ -155,7 +155,9 @@ export default function MinigameScreen() {
 						{mini.stage === "travel" && "En camino…"}
 						{mini.stage === "tutorial" && "A para empezar"}
 						{mini.stage === "award" &&
-							(round >= totalRounds ? "A para ver el resultado" : "A para volver al tablero")}
+							(round >= totalRounds
+								? "A para ver el resultado"
+								: "A para volver al tablero")}
 					</p>
 				</div>
 			)}

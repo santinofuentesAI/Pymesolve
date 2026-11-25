@@ -32,7 +32,8 @@ function pull(): Prefs {
 
 function read(): Prefs {
 	const next = pull()
-	if (next.theme === snapshot.theme && next.motion === snapshot.motion) return snapshot
+	if (next.theme === snapshot.theme && next.motion === snapshot.motion)
+		return snapshot
 	snapshot = next
 	return snapshot
 }

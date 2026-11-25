@@ -5,11 +5,11 @@ import { useGameStore, useTurnController } from "./store"
 import Credits from "./ui/Credits"
 import Hud from "./ui/Hud"
 import MainMenu from "./ui/MainMenu"
+import MinigameScreen from "./ui/Minigame"
 import ModeSelect from "./ui/ModeSelect"
 import Results from "./ui/Results"
 import Settings from "./ui/Settings"
 import Setup from "./ui/Setup"
-import MinigameScreen from "./ui/Minigame"
 
 function BoardScreen() {
 	useTurnController()

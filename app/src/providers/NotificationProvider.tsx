@@ -60,10 +60,15 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({
 	return (
 		<NotificationContext value={contextValue}>
 			{children}
-			<div className="notification-container">
+			<div
+				className="notification-container"
+				aria-live="polite"
+				aria-atomic="false"
+			>
 				{notifications.map((notification) => (
 					<div
 						key={notification.id}
+						role={notification.type === "error" ? "alert" : "status"}
 						className={`notification ${notification.isVisible ? "slide-in" : "slide-out"} notification-${notification.type}`}
 					>
 						{notification.message}

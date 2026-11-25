@@ -38,8 +38,7 @@ export function phasesOf(pool: Pool): Phase[] {
 	const joined = pool.members.filter((m) => m.joined).length
 	const funded = pool.members.filter((m) => m.funded).length
 	const s = pool.status
-	const closed =
-		s === "Released" || s === "Resolved" || s === "Cancelled"
+	const closed = s === "Released" || s === "Resolved" || s === "Cancelled"
 
 	const current = currentPhase(pool)
 

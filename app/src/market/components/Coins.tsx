@@ -1,5 +1,5 @@
 import styles from "../styles.module.css"
-import  { type Member } from "../types"
+import { type Member } from "../types"
 
 export function Coins({ members }: { members: Member[] }) {
 	return (

@@ -51,17 +51,17 @@ test("gemelos: mismo rubro, texto parecido, no mezclar", async (t) => {
 				assert.equal(twin.category, "videos")
 				assert.ok(twin.score >= 0.12)
 			}
-			assert.deepEqual(
-				twins.map((t) => t.id).sort(),
-				[2, 3],
-			)
+			assert.deepEqual(twins.map((t) => t.id).sort(), [2, 3])
 		},
 	)
 
 	await t.test("un problema web en la lista no aparece", () => {
 		const candidateList = [pulperia, web]
 		const twins = findTwins(candidateList, soda, { excludeId: soda.id })
-		assert.equal(twins.some((t) => t.category === "web" || t.id === web.id), false)
+		assert.equal(
+			twins.some((t) => t.category === "web" || t.id === web.id),
+			false,
+		)
 	})
 
 	await t.test("un video con poolId no aparece", () => {
@@ -73,7 +73,10 @@ test("gemelos: mismo rubro, texto parecido, no mezclar", async (t) => {
 	await t.test("excludeId del propio seed no se incluye", () => {
 		const candidateList = [soda, pulperia]
 		const twins = findTwins(candidateList, soda, { excludeId: soda.id })
-		assert.equal(twins.some((t) => t.id === soda.id), false)
+		assert.equal(
+			twins.some((t) => t.id === soda.id),
+			false,
+		)
 		assert.equal(twins.length, 1)
 		assert.equal(twins[0].id, pulperia.id)
 	})
@@ -128,7 +131,13 @@ test("grupos: suggestGroups junta hasta tres del mismo rubro", async (t) => {
 	await t.test(
 		"tres videos parecidos y dos web parecidos arman un grupo videos de 3 y un grupo web de 2 sin mezclar rubros",
 		() => {
-			const groups = suggestGroups([soda, pulperia, salon, webTaller, webMecanica])
+			const groups = suggestGroups([
+				soda,
+				pulperia,
+				salon,
+				webTaller,
+				webMecanica,
+			])
 			const videoGroup = groups.find((g) => g.category === "videos")
 			const webGroup = groups.find((g) => g.category === "web")
 
@@ -146,16 +155,19 @@ test("grupos: suggestGroups junta hasta tres del mismo rubro", async (t) => {
 		},
 	)
 
-	await t.test("si los tres videos ya tienen pool_id: 1, no sale grupo de videos", () => {
-		const videosConPool = [
-			{ ...soda, pool_id: 1 },
-			{ ...pulperia, pool_id: 1 },
-			{ ...salon, pool_id: 1 },
-		]
-		const groups = suggestGroups(videosConPool)
-		const videoGroup = groups.find((g) => g.category === "videos")
-		assert.equal(videoGroup, undefined)
-	})
+	await t.test(
+		"si los tres videos ya tienen pool_id: 1, no sale grupo de videos",
+		() => {
+			const videosConPool = [
+				{ ...soda, pool_id: 1 },
+				{ ...pulperia, pool_id: 1 },
+				{ ...salon, pool_id: 1 },
+			]
+			const groups = suggestGroups(videosConPool)
+			const videoGroup = groups.find((g) => g.category === "videos")
+			assert.equal(videoGroup, undefined)
+		},
+	)
 
 	await t.test("un video solo, sin parecido, no arma grupo", () => {
 		const videoSolo = {
@@ -217,19 +229,16 @@ test("tokens: acentos, cortas y stopwords", async (t) => {
 })
 
 test("summarize: el texto del grupo, sin Gemma", async (t) => {
-	await t.test(
-		"videos: menciona 3, video y un solo encargo",
-		() => {
-			const res = summarize("videos", [
-				{ pyme_name: "Soda El Casado" },
-				{ pyme_name: "Pulpería Doña Lidi" },
-				{ pyme_name: "Salón Nidia" },
-			])
-			assert.match(res, /3/i)
-			assert.match(res, /video/i)
-			assert.match(res, /un solo encargo/i)
-		},
-	)
+	await t.test("videos: menciona 3, video y un solo encargo", () => {
+		const res = summarize("videos", [
+			{ pyme_name: "Soda El Casado" },
+			{ pyme_name: "Pulpería Doña Lidi" },
+			{ pyme_name: "Salón Nidia" },
+		])
+		assert.match(res, /3/i)
+		assert.match(res, /video/i)
+		assert.match(res, /un solo encargo/i)
+	})
 
 	await t.test(
 		"web: menciona 2, página o WhatsApp/turno, y los nombres",
@@ -245,28 +254,19 @@ test("summarize: el texto del grupo, sin Gemma", async (t) => {
 		},
 	)
 
-	await t.test(
-		"marca: menciona marca y 3",
-		() => {
-			const res = summarize("marca", [
-				{ pyme_name: "A" },
-				{ pyme_name: "B" },
-				{ pyme_name: "C" },
-			])
-			assert.match(res, /marca/i)
-			assert.match(res, /3/i)
-		},
-	)
+	await t.test("marca: menciona marca y 3", () => {
+		const res = summarize("marca", [
+			{ pyme_name: "A" },
+			{ pyme_name: "B" },
+			{ pyme_name: "C" },
+		])
+		assert.match(res, /marca/i)
+		assert.match(res, /3/i)
+	})
 
-	await t.test(
-		"otro: menciona X y 1",
-		() => {
-			const res = summarize("otro", [{ pyme_name: "X" }])
-			assert.match(res, /X/i)
-			assert.match(res, /1/i)
-		},
-	)
+	await t.test("otro: menciona X y 1", () => {
+		const res = summarize("otro", [{ pyme_name: "X" }])
+		assert.match(res, /X/i)
+		assert.match(res, /1/i)
+	})
 })
-
-
-

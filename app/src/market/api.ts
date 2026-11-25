@@ -73,8 +73,7 @@ export const api = {
 			body: JSON.stringify({ targetId, kind }),
 		}),
 	liked: () => req<Liked[]>("/api/interests"),
-	moldes: (mine = false) =>
-		req<Molde[]>(`/api/moldes${mine ? "?mine=1" : ""}`),
+	moldes: (mine = false) => req<Molde[]>(`/api/moldes${mine ? "?mine=1" : ""}`),
 	joinMolde: (id: number) =>
 		req<{ ok: boolean; waiting: number }>(`/api/moldes/${id}/sumar`, {
 			method: "POST",

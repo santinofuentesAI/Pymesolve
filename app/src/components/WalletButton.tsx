@@ -1,4 +1,8 @@
-import { connectWallet, profileModal, shortAddress } from "@stellar-scaffold/app-lib"
+import {
+	connectWallet,
+	profileModal,
+	shortAddress,
+} from "@stellar-scaffold/app-lib"
 import { useCavosState } from "../cavos/context"
 import { useWallet } from "../hooks/useWallet"
 import { USDC_BALANCE_KEY } from "../trustless/config"
@@ -12,7 +16,7 @@ export const WalletButton = () => {
 		return (
 			<div className="wallet-connected">
 				<button type="button" onClick={() => void cavos.approveDevice()}>
-					Desbloquear con passkey
+					Desbloquear
 				</button>
 				<button type="button" onClick={cavos.signOut}>
 					Salir
@@ -30,7 +34,7 @@ export const WalletButton = () => {
 						className="wallet-primary"
 						onClick={() => cavos.signIn()}
 						disabled={cavos.isLoading || isPending}
-						title="Correo o Google. Te arma la cuenta."
+						aria-label="Entrar con correo o Google"
 					>
 						{cavos.isLoading || isPending ? "Entrando…" : "Entrar"}
 					</button>
@@ -40,9 +44,9 @@ export const WalletButton = () => {
 					className={cavos ? undefined : "wallet-primary"}
 					onClick={() => void connectWallet()}
 					disabled={isPending}
-					title="Freighter, xBull, Lobstr… (red Stellar)"
+					aria-label="Conectar wallet de Stellar"
 				>
-					{isPending ? "Conectando…" : "Usar una wallet"}
+					{isPending ? "Conectando…" : "Wallet"}
 				</button>
 			</div>
 		)

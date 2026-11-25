@@ -1,4 +1,4 @@
-import type { Note } from "../api"
+import { type Note } from "../api"
 import styles from "../styles.module.css"
 
 export function cuando(iso: string): string {
@@ -24,7 +24,9 @@ export function Libro({ notes }: { notes: Note[] }) {
 					{notes.map((note) => (
 						<li key={note.id}>
 							<p>{note.note}</p>
-							{cuando(note.created_at) ? <time>{cuando(note.created_at)}</time> : null}
+							{cuando(note.created_at) ? (
+								<time>{cuando(note.created_at)}</time>
+							) : null}
 						</li>
 					))}
 				</ul>

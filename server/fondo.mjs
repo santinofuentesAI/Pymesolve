@@ -121,12 +121,7 @@ function seed() {
 		.prepare(
 			"INSERT INTO c_withdrawals (member_id, amount, reason, status, created_at) VALUES (?, ?, ?, 'abierto', ?)",
 		)
-		.run(
-			"socio-luis",
-			12,
-			"Sacos de yute para la cosecha de este mes.",
-			t,
-		)
+		.run("socio-luis", 12, "Sacos de yute para la cosecha de este mes.", t)
 	db.prepare(
 		"INSERT INTO c_votes (withdrawal_id, member_id, accept) VALUES (?, ?, 1)",
 	).run(Number(info.lastInsertRowid), "socio-marta")
@@ -149,7 +144,9 @@ function ensureHarvest() {
 	insert.run("sacos", funded("socio-marta"))
 	insert.run("flete", funded("socio-luis"))
 	insert.run("adelanto", funded("socio-elena"))
-	db.prepare("INSERT INTO c_seat (id, member_id) VALUES (1, 'socio-elena')").run()
+	db.prepare(
+		"INSERT INTO c_seat (id, member_id) VALUES (1, 'socio-elena')",
+	).run()
 }
 
 ensureHarvest()
@@ -161,12 +158,16 @@ function jarAmount(jar) {
 }
 
 function setJar(jar, amount) {
-	db.prepare("UPDATE c_jars SET amount = ? WHERE jar = ?").run(roundMoney(amount), jar)
+	db.prepare("UPDATE c_jars SET amount = ? WHERE jar = ?").run(
+		roundMoney(amount),
+		jar,
+	)
 }
 
 function stainOf(id) {
 	return roundMoney(
-		db.prepare("SELECT amount FROM c_stain WHERE member_id = ?").get(id)?.amount ?? 0,
+		db.prepare("SELECT amount FROM c_stain WHERE member_id = ?").get(id)
+			?.amount ?? 0,
 	)
 }
 
@@ -269,7 +270,11 @@ function quorum(yes) {
 }
 
 function validAddress(address) {
-	return typeof address === "string" && address.startsWith("G") && address.length === 56
+	return (
+		typeof address === "string" &&
+		address.startsWith("G") &&
+		address.length === 56
+	)
 }
 
 export async function handleFondoAsync(req, res, path, actor, send, readBody) {
@@ -282,7 +287,9 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 		send(
 			res,
 			200,
-			db.prepare("SELECT address, name, place FROM c_names ORDER BY name").all(),
+			db
+				.prepare("SELECT address, name, place FROM c_names ORDER BY name")
+				.all(),
 		)
 		return true
 	}
@@ -303,7 +310,9 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 			res,
 			200,
 			db
-				.prepare("SELECT id, note, created_at FROM c_notes ORDER BY id DESC LIMIT 12")
+				.prepare(
+					"SELECT id, note, created_at FROM c_notes ORDER BY id DESC LIMIT 12",
+				)
 				.all(),
 		)
 		return true
@@ -319,8 +328,15 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 			send(res, 400, { error: "La cuenta no es válida." })
 			return true
 		}
-		if (name.length < 2 || name.length > 60 || place.length < 2 || place.length > 40) {
-			send(res, 400, { error: "El nombre y el lugar tienen que ser cortos y claros." })
+		if (
+			name.length < 2 ||
+			name.length > 60 ||
+			place.length < 2 ||
+			place.length > 40
+		) {
+			send(res, 400, {
+				error: "El nombre y el lugar tienen que ser cortos y claros.",
+			})
 			return true
 		}
 		db.prepare(
@@ -366,7 +382,10 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 			send(res, 400, { error: "La nota del libro quedó vacía." })
 			return true
 		}
-		db.prepare("INSERT INTO c_notes (note, created_at) VALUES (?, ?)").run(note, nowIso())
+		db.prepare("INSERT INTO c_notes (note, created_at) VALUES (?, ?)").run(
+			note,
+			nowIso(),
+		)
 		send(res, 200, { note })
 		return true
 	}
@@ -417,7 +436,9 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 		const seat = db.prepare("SELECT member_id FROM c_seat WHERE id = 1").get()
 		if (!seat || seat.member_id !== me.id) {
 			const seated = seat
-				? db.prepare("SELECT name FROM c_members WHERE id = ?").get(seat.member_id)
+				? db
+						.prepare("SELECT name FROM c_members WHERE id = ?")
+						.get(seat.member_id)
 				: null
 			send(res, 403, {
 				error: seated
@@ -439,7 +460,12 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 		setStain(me.id, stainOf(me.id) + amount)
 		db.prepare(
 			"INSERT INTO c_moves (kind, member_id, amount, note, created_at) VALUES ('retiro', ?, ?, ?, ?)",
-		).run(me.id, amount, `${me.name} cobra adelanto y queda debiendo ${amount} USDC`, nowIso())
+		).run(
+			me.id,
+			amount,
+			`${me.name} cobra adelanto y queda debiendo ${amount} USDC`,
+			nowIso(),
+		)
 		send(res, 200, snapshot())
 		return true
 	}
@@ -449,7 +475,10 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 		const amount = Number(body.amount)
 		const destino = String(body.destino ?? "").trim()
 		if (jar !== "sacos" && jar !== "flete") {
-			send(res, 400, { error: "Sacos y flete salen con un destino. El adelanto usa el asiento." })
+			send(res, 400, {
+				error:
+					"Sacos y flete salen con un destino. El adelanto usa el asiento.",
+			})
 			return true
 		}
 		if (!Number.isFinite(amount) || amount < 1) {
@@ -483,7 +512,9 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 			return true
 		}
 		if (line.member_id === me.id || me.role === "tesorera") {
-			send(res, 403, { error: "Tiene que verlo otro socio, ni quien cobró ni la tesorera." })
+			send(res, 403, {
+				error: "Tiene que verlo otro socio, ni quien cobró ni la tesorera.",
+			})
 			return true
 		}
 		db.prepare(
@@ -581,7 +612,9 @@ export async function handleFondoAsync(req, res, path, actor, send, readBody) {
 			send(res, 409, { error: "Hace falta la mayoría antes de liberar." })
 			return true
 		}
-		db.prepare("UPDATE c_withdrawals SET status = 'pagado' WHERE id = ?").run(id)
+		db.prepare("UPDATE c_withdrawals SET status = 'pagado' WHERE id = ?").run(
+			id,
+		)
 		db.prepare(
 			"INSERT INTO c_moves (kind, member_id, amount, note, created_at) VALUES ('retiro', ?, ?, ?, ?)",
 		).run(me.id, row.amount, row.reason, nowIso())

@@ -1,6 +1,6 @@
 import { stampsOf } from "../ledger"
 import styles from "../styles.module.css"
-import  { type Pool } from "../types"
+import { type Pool } from "../types"
 
 export function Ledger({ pool }: { pool: Pool }) {
 	return (

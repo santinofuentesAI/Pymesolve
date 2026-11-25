@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useNotification } from "../../hooks/useNotification"
 import { useWallet } from "../../hooks/useWallet"
@@ -26,10 +26,16 @@ export function Publicar() {
 	const nav = useNavigate()
 	const qc = useQueryClient()
 	const [title, setTitle] = useState("")
-	const [category, setCategory] = useState<(typeof RUBROS)[number]["id"]>("videos")
+	const [category, setCategory] =
+		useState<(typeof RUBROS)[number]["id"]>("videos")
 	const [body, setBody] = useState("")
 	const [amount, setAmount] = useState(10)
 	const [busy, setBusy] = useState(false)
+
+	const titleId = useId()
+	const titleHintId = useId()
+	const bodyId = useId()
+	const bodyHintId = useId()
 
 	const gemma = useQuery({ queryKey: ["gemma"], queryFn: api.gemma })
 	const twins = useQuery({
@@ -66,7 +72,10 @@ export function Publicar() {
 		setBusy(true)
 		try {
 			await postOwn()
-			addNotification(`Publicado. Tu parte: ${formatUsdc(amount)} USDC.`, "success")
+			addNotification(
+				`Publicado. Tu parte: ${formatUsdc(amount)} USDC.`,
+				"success",
+			)
 			await qc.invalidateQueries()
 			void nav("/")
 		} catch (e) {
@@ -82,10 +91,13 @@ export function Publicar() {
 			const mine = await postOwn()
 			const ids = [...gemelos.map((t) => t.id), mine.id]
 			const pool = await api.createPool(ids, look?.summary)
-			if (address) {
+			const chainIds = [...gemelos, mine]
+				.map((t) => t.chainId)
+				.filter((cid): cid is number => cid != null)
+			if (address && chainIds.length === gemelos.length + 1) {
 				try {
 					const chainId = Number(
-						await chainProposeFromPyme(address, signTransaction, ids),
+						await chainProposeFromPyme(address, signTransaction, chainIds),
 					)
 					await api.patchPool(pool.id, { chainId })
 				} catch (e) {
@@ -105,11 +117,14 @@ export function Publicar() {
 	if (role !== "pyme") {
 		return (
 			<section>
-				<h1 className={styles.display}>Publicar es de la pyme.</h1>
-				<p className={styles.lede}>
-					En Ajustes elegí Pyme. El usuario toma encargos, no los publica.
-				</p>
-				<Link to="/ajustes">
+				<div className={styles.pageHeader}>
+					<p className={styles.kicker}>Publicar</p>
+					<h1 className={styles.display}>Publicar es del comercio.</h1>
+					<p className={styles.lede}>
+						En Ajustes elegí Comercio. El oficio toma encargos, no los publica.
+					</p>
+				</div>
+				<Link className={styles.block} to="/ajustes">
 					<button type="button" className={styles.primary}>
 						Ir a Ajustes
 					</button>
@@ -118,37 +133,41 @@ export function Publicar() {
 		)
 	}
 
+	const ready = title.trim().length >= 8 && body.trim().length >= 20
+
 	return (
 		<section>
-			<p className={styles.kicker}>{actorName ?? "Tu comercio"}</p>
-			<h1 className={styles.display}>Contalo en una frase.</h1>
-			<p className={styles.lede}>
-				El rubro, dos o tres oraciones y cuánto pone tu comercio.
-			</p>
-
-			{title.length > 8 && body.length <= 20 ? (
-				<p className={styles.meta}>
-					Con dos o tres oraciones vemos si hay gemelos.
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>{actorName ?? "Tu comercio"}</p>
+				<h1 className={styles.display}>Contalo en una frase.</h1>
+				<p className={styles.lede}>
+					Si otro comercio pide algo parecido, los juntamos en un solo encargo.
 				</p>
-			) : null}
-			{title.length > 8 &&
-			body.length > 20 &&
+			</div>
+
+			{title.trim().length > 8 &&
+			body.trim().length > 20 &&
 			twins.isFetched &&
 			gemelos.length === 0 ? (
-				<p className={styles.empty}>Nadie pidió esto todavía. Publicá el tuyo.</p>
+				<p className={styles.empty}>
+					Nadie pidió esto todavía. Podés publicarlo solo y esperar gemelos.
+				</p>
 			) : null}
 
 			{gemelos.length > 0 && (
 				<article className={styles.card}>
-					<p className={styles.kicker}>
-						{gemma.data?.ok ? "La máquina vio gemelos" : "Mismo pedido"}
-					</p>
+					<div className={styles.cardHead}>
+						<span className={`${styles.badge} ${styles.badgeAccent}`}>
+							{gemelos.length}{" "}
+							{gemelos.length === 1
+								? "gemelo encontrado"
+								: "gemelos encontrados"}
+						</span>
+						<span className={styles.badge}>
+							{gemma.data?.ok ? "IA local" : "Plantilla"}
+						</span>
+					</div>
 					<p>{look?.summary}</p>
-					<p className={styles.meta}>
-						{gemma.data?.ok
-							? "Escrito en esta máquina. No arma el encargo sola."
-							: "Plantilla. La máquina no respondió."}
-					</p>
 					<div className={styles.names}>
 						{gemelos.map((t) => (
 							<span key={t.id}>
@@ -156,16 +175,20 @@ export function Publicar() {
 									{t.pymeName}
 									<em>{t.neighborhood}</em>
 								</span>
-								<b>{formatUsdc(t.amountUsdc)}</b>
+								<b>{formatUsdc(t.amountUsdc)} USDC</b>
 							</span>
 						))}
 					</div>
-					<div className={styles.plate}>
-						<strong>
-							{formatUsdc(metaIfJoin)}
-							<span>USDC</span>
-						</strong>
-						<span>si te sumás</span>
+					<div className={styles.split}>
+						<div className={styles.splitMain}>
+							<span>Tu parte</span>
+							<strong>{formatUsdc(amount)} USDC</strong>
+						</div>
+						<div className={styles.splitSide}>
+							<span>Meta en grupo</span>
+							<strong>{formatUsdc(metaIfJoin)} USDC</strong>
+							<em>{gemelos.length + 1} comercios</em>
+						</div>
 					</div>
 					<button
 						type="button"
@@ -178,63 +201,98 @@ export function Publicar() {
 				</article>
 			)}
 
-			<div className={styles.form}>
-				<label>
-					El problema en una frase
+			<form
+				className={styles.form}
+				onSubmit={(e) => {
+					e.preventDefault()
+					if (!busy && ready) void publicar()
+				}}
+			>
+				<fieldset className={styles.fieldset}>
+					<legend>Rubro</legend>
+					<div className={styles.radioChips}>
+						{RUBROS.map((r) => (
+							<label key={r.id} className={styles.radioChip}>
+								<input
+									type="radio"
+									name="rubro"
+									value={r.id}
+									checked={category === r.id}
+									onChange={() => setCategory(r.id)}
+								/>
+								<span>{r.label}</span>
+							</label>
+						))}
+					</div>
+				</fieldset>
+
+				<div className={styles.field}>
+					<label htmlFor={titleId}>El problema en una frase</label>
+					<span id={titleHintId} className={styles.fieldHint}>
+						Mínimo 8 letras. Así lo ven los oficios y otros comercios.
+					</span>
 					<input
+						id={titleId}
+						name="title"
 						value={title}
 						onChange={(e) => setTitle(e.target.value)}
 						placeholder="Video de 20 segundos del plato del día"
 						maxLength={80}
+						aria-describedby={titleHintId}
+						enterKeyHint="next"
+						required
 					/>
-				</label>
-				<label>
-					Rubro
-					<select
-						value={category}
-						onChange={(e) =>
-							setCategory(e.target.value as (typeof RUBROS)[number]["id"])
-						}
-					>
-						{RUBROS.map((r) => (
-							<option key={r.id} value={r.id}>
-								{r.label}
-							</option>
-						))}
-					</select>
-				</label>
-				<label>
-					El detalle
+				</div>
+
+				<div className={styles.field}>
+					<label htmlFor={bodyId}>Qué necesitás el lunes</label>
+					<span id={bodyHintId} className={styles.fieldHint}>
+						Dos o tres oraciones (mínimo 20 letras) para buscar pedidos gemelos.
+					</span>
 					<textarea
+						id={bodyId}
+						name="body"
 						value={body}
 						onChange={(e) => setBody(e.target.value)}
-						placeholder="Qué le pasa al comercio, en dos o tres oraciones."
+						placeholder="Qué vendés, a qué hora se graba o qué tiene que incluir."
+						aria-describedby={bodyHintId}
+						required
 					/>
-				</label>
-				<div>
-					<p className={styles.kicker}>Cuánto pone</p>
-					<div className={styles.chips}>
+				</div>
+
+				<fieldset className={styles.fieldset}>
+					<legend>Cuánto pone tu comercio</legend>
+					<div className={styles.radioChips}>
 						{PRESETS.map((n) => (
-							<button
-								key={n}
-								type="button"
-								className={amount === n ? styles.primary : undefined}
-								onClick={() => setAmount(n)}
-							>
-								{n} USDC
-							</button>
+							<label key={n} className={styles.radioChip}>
+								<input
+									type="radio"
+									name="amount"
+									value={n}
+									checked={amount === n}
+									onChange={() => setAmount(n)}
+								/>
+								<span>{n} USDC</span>
+							</label>
 						))}
 					</div>
-				</div>
+				</fieldset>
+
+				{!address ? (
+					<p className={styles.meta}>
+						Sin entrar arriba se guarda en la mesa local; entrá para guardarlo
+						también en tu cuenta.
+					</p>
+				) : null}
+
 				<button
-					type="button"
+					type="submit"
 					className={styles.primary}
-					disabled={busy || title.length < 8 || body.length < 20}
-					onClick={() => void publicar()}
+					disabled={busy || !ready}
 				>
-					Publicar el mío
+					{busy ? "Publicando…" : "Publicar mi pedido"}
 				</button>
-			</div>
+			</form>
 		</section>
 	)
 }

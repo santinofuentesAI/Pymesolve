@@ -1,5 +1,5 @@
 import { fundAccount, type MappedBalances } from "@stellar-scaffold/app-lib"
-import type { SignTransactionFn } from "../cavos/context"
+import { type SignTransactionFn } from "../cavos/context"
 import { USDC_BALANCE_KEY } from "../trustless/config"
 import { addUsdcTrustline, swapXlmForUsdc } from "../trustless/usdc"
 

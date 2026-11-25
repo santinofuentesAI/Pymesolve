@@ -34,7 +34,10 @@ function Runner({
 		const swing = Math.sin(clock.elapsedTime * run + lane) * 0.7
 		if (left.current) left.current.rotation.x = swing
 		if (right.current) right.current.rotation.x = -swing
-		g.position.y = progress >= 100 ? 0.15 : Math.abs(Math.sin(clock.elapsedTime * run)) * 0.08
+		g.position.y =
+			progress >= 100
+				? 0.15
+				: Math.abs(Math.sin(clock.elapsedTime * run)) * 0.08
 	})
 
 	return (
@@ -91,7 +94,11 @@ function Track() {
 		checkers.push(
 			<mesh
 				key={i}
-				position={[-1.6 + (i % 4) * 0.8, 0.06, TRACK_END + Math.floor(i / 4) * 0.8]}
+				position={[
+					-1.6 + (i % 4) * 0.8,
+					0.06,
+					TRACK_END + Math.floor(i / 4) * 0.8,
+				]}
 				receiveShadow
 			>
 				<boxGeometry args={[0.8, 0.08, 0.8]} />
@@ -102,7 +109,11 @@ function Track() {
 
 	return (
 		<group>
-			<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 16]} receiveShadow>
+			<mesh
+				rotation={[-Math.PI / 2, 0, 0]}
+				position={[0, -0.02, 16]}
+				receiveShadow
+			>
 				<planeGeometry args={[18, 48]} />
 				<meshStandardMaterial color="#7dbe6a" />
 			</mesh>

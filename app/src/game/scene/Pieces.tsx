@@ -46,11 +46,17 @@ function asFace(n: number): Face {
 }
 
 /** Group rotation that parks this face on top, readable from +Z. */
-function settleQuaternion(rotation: [number, number, number]): THREE.Quaternion {
+function settleQuaternion(
+	rotation: [number, number, number],
+): THREE.Quaternion {
 	const text = new THREE.Object3D()
 	text.rotation.set(rotation[0], rotation[1], rotation[2])
-	const n = new THREE.Vector3(0, 0, 1).applyQuaternion(text.quaternion).normalize()
-	const u = new THREE.Vector3(0, 1, 0).applyQuaternion(text.quaternion).normalize()
+	const n = new THREE.Vector3(0, 0, 1)
+		.applyQuaternion(text.quaternion)
+		.normalize()
+	const u = new THREE.Vector3(0, 1, 0)
+		.applyQuaternion(text.quaternion)
+		.normalize()
 	const right = new THREE.Vector3().crossVectors(u, n).normalize()
 	const local = new THREE.Matrix4().makeBasis(right, u, n)
 	const target = new THREE.Matrix4().makeBasis(
@@ -187,7 +193,11 @@ function Token({
 							roughness={0.35}
 						/>
 					</mesh>
-					<mesh ref={markerRef} position={[0, 0.85, 0]} rotation={[Math.PI, 0, 0]}>
+					<mesh
+						ref={markerRef}
+						position={[0, 0.85, 0]}
+						rotation={[Math.PI, 0, 0]}
+					>
 						<coneGeometry args={[0.14, 0.26, 4]} />
 						<meshStandardMaterial
 							color={color}
@@ -265,7 +275,11 @@ export function Dice() {
 		}
 
 		const elapsed = clock.elapsed
-		group.position.set(spot.x, TOKEN_BASE_Y + DICE_LIFT + diceHop(elapsed), spot.z)
+		group.position.set(
+			spot.x,
+			TOKEN_BASE_Y + DICE_LIFT + diceHop(elapsed),
+			spot.z,
+		)
 
 		let rate = 0.35
 		if (elapsed >= DICE_IMPACT_MS && elapsed < DICE_SPIN_UNTIL_MS) {
@@ -291,8 +305,16 @@ export function Dice() {
 	if (!players) return null
 
 	return (
-		<group ref={groupRef} position={[spot.x, TOKEN_BASE_Y + DICE_LIFT, spot.z]} visible={false}>
-			<RoundedBox args={[DICE_SIZE, DICE_SIZE, DICE_SIZE]} radius={0.12} smoothness={3}>
+		<group
+			ref={groupRef}
+			position={[spot.x, TOKEN_BASE_Y + DICE_LIFT, spot.z]}
+			visible={false}
+		>
+			<RoundedBox
+				args={[DICE_SIZE, DICE_SIZE, DICE_SIZE]}
+				radius={0.12}
+				smoothness={3}
+			>
 				<meshStandardMaterial
 					color="#f4f7ff"
 					emissive="#9ec9ff"

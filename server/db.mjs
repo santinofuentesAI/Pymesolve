@@ -5,8 +5,9 @@ import { DatabaseSync } from "node:sqlite"
 import { adminUser, oficios, pymes } from "./seed.mjs"
 
 const root = dirname(fileURLToPath(import.meta.url))
-mkdirSync(root, { recursive: true })
-export const dbPath = join(root, "pymesolve.sqlite")
+const dbDir = process.env.VERCEL ? "/tmp" : root
+mkdirSync(dbDir, { recursive: true })
+export const dbPath = join(dbDir, "pymesolve.sqlite")
 
 export const db = new DatabaseSync(dbPath)
 patchSqliteBinds(db)

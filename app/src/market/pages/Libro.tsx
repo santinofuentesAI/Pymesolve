@@ -19,30 +19,37 @@ export function Libro() {
 
 	return (
 		<section>
-			<p className={styles.kicker}>Movimientos</p>
-			<h1 className={styles.display}>Quién se sumó y qué pasó.</h1>
-			<p className={styles.lede}>
-				{mesa
-					? "La mesa ve los nombres. A la red van la cuenta, el monto, el rubro y el estado."
-					: "Se ve si alguien se sumó, depositó o tomó el encargo. Los nombres de otros no salen: Un comercio, Un oficio. Vos sí."}
-			</p>
-			{ledger.isLoading && <p>Abriendo el libro…</p>}
-			{(ledger.data ?? []).length === 0 && (
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>Libro de movimientos</p>
+				<h1 className={styles.display}>Quién se sumó y qué pasó.</h1>
+				<p className={styles.lede}>
+					{mesa
+						? "La mesa ve los nombres reales. A la red van la cuenta, el monto, el rubro y el estado."
+						: "Se ve cada paso del encargo. Los nombres de otros comercios u oficios quedan privados como «Un comercio» o «Un oficio»."}
+				</p>
+			</div>
+
+			{ledger.isLoading ? (
+				<p className={styles.empty}>Abriendo el libro…</p>
+			) : null}
+
+			{!ledger.isLoading && (ledger.data ?? []).length === 0 ? (
 				<p className={styles.empty}>Todavía no hay un movimiento.</p>
-			)}
+			) : null}
+
 			<div className={styles.list}>
 				{(ledger.data ?? []).map((row, i) => (
-					<div key={`${row.at}-${i}`} className={styles.listRow}>
-						<div>
-							<p className={styles.kicker}>
-								{row.actor_name}
-								{row.at ? ` · ${dia(row.at)}` : ""}
-							</p>
-							<p>
-								<strong>{row.body}</strong>
-							</p>
+					<article key={`${row.at}-${i}`} className={styles.card}>
+						<div className={styles.cardHead}>
+							<span className={styles.badge}>{row.actor_name}</span>
+							{row.at ? (
+								<span className={styles.kicker}>{dia(row.at)}</span>
+							) : null}
 						</div>
-					</div>
+						<p>
+							<strong>{row.body}</strong>
+						</p>
+					</article>
 				))}
 			</div>
 		</section>

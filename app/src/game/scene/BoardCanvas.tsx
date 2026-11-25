@@ -30,7 +30,8 @@ function CameraRig() {
 	)
 	const overview = useMemo(() => new THREE.Vector3(...CAMERA_POSITION), [])
 	const overviewLook = useMemo(
-		() => new THREE.Vector3(CAMERA_TARGET[0], CAMERA_TARGET[1], CAMERA_TARGET[2]),
+		() =>
+			new THREE.Vector3(CAMERA_TARGET[0], CAMERA_TARGET[1], CAMERA_TARGET[2]),
 		[],
 	)
 	const closePos = useMemo(() => new THREE.Vector3(), [])
@@ -67,7 +68,11 @@ function Lights() {
 	return (
 		<>
 			<ambientLight color="#c4c8e6" intensity={0.62} />
-			<directionalLight color="#fff4e2" position={[7, 16, 9]} intensity={1.25} />
+			<directionalLight
+				color="#fff4e2"
+				position={[7, 16, 9]}
+				intensity={1.25}
+			/>
 		</>
 	)
 }

@@ -109,7 +109,11 @@ function Ropes() {
 		<group>
 			{sides.map(([x, , z, rot], index) =>
 				[0.45, 0.9, 1.35].map((y) => (
-					<mesh key={`${index}-${y}`} position={[x, y, z]} rotation={[0, rot, 0]}>
+					<mesh
+						key={`${index}-${y}`}
+						position={[x, y, z]}
+						rotation={[0, rot, 0]}
+					>
 						<boxGeometry args={[5.6, 0.06, 0.06]} />
 						<meshStandardMaterial color="#ff4d6d" />
 					</mesh>
@@ -156,7 +160,11 @@ export default function BoxingArena() {
 				<circleGeometry args={[3.15, 32]} />
 				<meshStandardMaterial color="#c9a27a" roughness={0.8} />
 			</mesh>
-			<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+			<mesh
+				rotation={[-Math.PI / 2, 0, 0]}
+				position={[0, -0.02, 0]}
+				receiveShadow
+			>
 				<circleGeometry args={[7, 32]} />
 				<meshStandardMaterial color="#1c1418" />
 			</mesh>

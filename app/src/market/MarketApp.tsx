@@ -1,15 +1,15 @@
-import { useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { NavLink, Route, Routes, useLocation } from "react-router-dom"
-import { Intro } from "./Intro"
 import { WalletButton } from "../components/WalletButton"
 import { Who } from "./components/Who"
+import { Intro } from "./Intro"
 import { useMode } from "./mode"
 import { Ajustes } from "./pages/Ajustes"
 import { Altas } from "./pages/Altas"
 import { Asistente } from "./pages/Asistente"
 import { AsistenteCaso } from "./pages/AsistenteCaso"
-import { Dopamina } from "./pages/Dopamina"
 import { Chats } from "./pages/Chats"
+import { Dopamina } from "./pages/Dopamina"
 import { Encargo } from "./pages/Encargo"
 import { Encargos } from "./pages/Encargos"
 import { GenteChat } from "./pages/GenteChat"
@@ -19,37 +19,140 @@ import { Perfil } from "./pages/Perfil"
 import { Problemas } from "./pages/Problemas"
 import { Publicar } from "./pages/Publicar"
 import styles from "./styles.module.css"
-import { usePrefs } from "./theme"
+import { INTRO_EVENT, usePrefs } from "./theme"
 import { type Role } from "./types"
 
-function tabsFor(
-	role: Role,
-	_actorId: string,
-): { to: string; label: string; end: boolean }[] {
+type TabDef = { to: string; label: string; end: boolean; icon: ReactNode }
+
+function TabIcon({ path }: { path: string }) {
+	return (
+		<svg
+			className={styles.tabIcon}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2.1"
+			strokeLinecap="square"
+			strokeLinejoin="miter"
+			aria-hidden="true"
+		>
+			<path d={path} />
+		</svg>
+	)
+}
+
+function tabsFor(role: Role): TabDef[] {
 	switch (role) {
 		case "pyme":
 			return [
-				{ to: "/", label: "Problemas", end: true },
-				{ to: "/encargos", label: "Encargos", end: false },
-				{ to: "/publicar", label: "Publicar", end: false },
-				{ to: "/libro", label: "Libro", end: false },
-				{ to: "/ajustes", label: "Ajustes", end: false },
+				{
+					to: "/",
+					label: "Problemas",
+					end: true,
+					icon: <TabIcon path="M4 6h16M4 12h10M4 18h14" />,
+				},
+				{
+					to: "/dopamina",
+					label: "Dopamina",
+					end: false,
+					icon: <TabIcon path="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5" />,
+				},
+				{
+					to: "/encargos",
+					label: "Encargos",
+					end: false,
+					icon: <TabIcon path="M4 7h16v13H4zM9 7V4h6v3" />,
+				},
+				{
+					to: "/publicar",
+					label: "Publicar",
+					end: false,
+					icon: <TabIcon path="M12 5v14M5 12h14" />,
+				},
+				{
+					to: "/libro",
+					label: "Libro",
+					end: false,
+					icon: <TabIcon path="M5 4h11l3 3v13H5zM9 10h6M9 14h6" />,
+				},
+				{
+					to: "/ajustes",
+					label: "Ajustes",
+					end: false,
+					icon: <TabIcon path="M4 7h16M4 17h16M9 4v6M15 14v6" />,
+				},
 			]
 		case "dev":
 			return [
-				{ to: "/", label: "Ofertas", end: true },
-				{ to: "/encargos", label: "Encargos", end: false },
-				{ to: "/chats", label: "Chats", end: false },
-				{ to: "/libro", label: "Libro", end: false },
-				{ to: "/ajustes", label: "Ajustes", end: false },
+				{
+					to: "/",
+					label: "Ofertas",
+					end: true,
+					icon: <TabIcon path="M4 6h16M4 12h10M4 18h14" />,
+				},
+				{
+					to: "/dopamina",
+					label: "Dopamina",
+					end: false,
+					icon: <TabIcon path="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5" />,
+				},
+				{
+					to: "/encargos",
+					label: "Encargos",
+					end: false,
+					icon: <TabIcon path="M4 7h16v13H4zM9 7V4h6v3" />,
+				},
+				{
+					to: "/chats",
+					label: "Chats",
+					end: false,
+					icon: <TabIcon path="M4 5h16v11H9l-5 4z" />,
+				},
+				{
+					to: "/libro",
+					label: "Libro",
+					end: false,
+					icon: <TabIcon path="M5 4h11l3 3v13H5zM9 10h6M9 14h6" />,
+				},
+				{
+					to: "/ajustes",
+					label: "Ajustes",
+					end: false,
+					icon: <TabIcon path="M4 7h16M4 17h16M9 4v6M15 14v6" />,
+				},
 			]
 		case "admin":
 			return [
-				{ to: "/", label: "Mesa", end: true },
-				{ to: "/mesa", label: "Altas", end: false },
-				{ to: "/asistente", label: "Chats", end: false },
-				{ to: "/libro", label: "Libro", end: false },
-				{ to: "/ajustes", label: "Ajustes", end: false },
+				{
+					to: "/",
+					label: "Mesa",
+					end: true,
+					icon: <TabIcon path="M4 10l8-6 8 6v10H4z" />,
+				},
+				{
+					to: "/mesa",
+					label: "Altas",
+					end: false,
+					icon: <TabIcon path="M5 12l4 4L19 6" />,
+				},
+				{
+					to: "/asistente",
+					label: "Chats",
+					end: false,
+					icon: <TabIcon path="M4 5h16v11H9l-5 4z" />,
+				},
+				{
+					to: "/libro",
+					label: "Libro",
+					end: false,
+					icon: <TabIcon path="M5 4h11l3 3v13H5zM9 10h6M9 14h6" />,
+				},
+				{
+					to: "/ajustes",
+					label: "Ajustes",
+					end: false,
+					icon: <TabIcon path="M4 7h16M4 17h16M9 4v6M15 14v6" />,
+				},
 			]
 		default: {
 			const neverRole: never = role
@@ -58,19 +161,19 @@ function tabsFor(
 	}
 }
 
-function homeOf(role: Role, dopamina: boolean) {
+function homeOf(role: Role) {
 	if (role === "admin") return <MesaInicio />
-	if (dopamina) return <Dopamina />
 	return <Problemas />
 }
 
 const INTRO_KEY = "pymesolve-intro"
 
 export default function MarketApp() {
-	const { theme, appMode } = usePrefs()
-	const { role, actorId } = useMode()
+	const { theme } = usePrefs()
+	const { role } = useMode()
 	const loc = useLocation()
-	const tabs = tabsFor(role, actorId)
+	const tabs = tabsFor(role)
+	const isFeed = loc.pathname === "/dopamina"
 	const [intro, setIntro] = useState(() => {
 		try {
 			return localStorage.getItem(INTRO_KEY) !== "visto"
@@ -78,6 +181,16 @@ export default function MarketApp() {
 			return false
 		}
 	})
+
+	useEffect(() => {
+		const onOpen = () => setIntro(true)
+		window.addEventListener(INTRO_EVENT, onOpen)
+		return () => window.removeEventListener(INTRO_EVENT, onOpen)
+	}, [])
+
+	useEffect(() => {
+		if (!loc.hash) window.scrollTo({ top: 0, behavior: "instant" })
+	}, [loc.pathname, loc.hash])
 
 	function closeIntro() {
 		try {
@@ -89,7 +202,11 @@ export default function MarketApp() {
 	}
 
 	return (
-		<div className={styles.shell} data-theme={theme} data-mode={appMode}>
+		<div
+			className={styles.shell}
+			data-theme={theme}
+			data-mode={isFeed ? "dopamina" : "inicio"}
+		>
 			<div className={styles.frame}>
 				<header className={styles.header}>
 					<NavLink to="/" className={styles.logo}>
@@ -99,9 +216,10 @@ export default function MarketApp() {
 					<WalletButton />
 				</header>
 				<Who />
-				<main className={styles.main}>
+				<main className={styles.main} id="contenido">
 					<Routes>
-						<Route path="/" element={homeOf(role, appMode === "dopamina")} />
+						<Route path="/" element={homeOf(role)} />
+						<Route path="/dopamina" element={<Dopamina />} />
 						<Route path="/encargos" element={<Encargos />} />
 						<Route path="/encargo/:id" element={<Encargo />} />
 						<Route path="/chats" element={<Chats />} />
@@ -116,7 +234,11 @@ export default function MarketApp() {
 						<Route path="/asistente/:id" element={<AsistenteCaso />} />
 					</Routes>
 				</main>
-				<nav className={styles.tabbar} aria-label="Secciones">
+				<nav
+					className={styles.tabbar}
+					aria-label="Secciones"
+					style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
+				>
 					{tabs.map((tab) => (
 						<NavLink
 							key={tab.to}
@@ -133,7 +255,8 @@ export default function MarketApp() {
 								return `${styles.tab} ${on ? styles.tabOn : ""}`
 							}}
 						>
-							{tab.label}
+							{tab.icon}
+							<span className={styles.tabLabel}>{tab.label}</span>
 						</NavLink>
 					))}
 				</nav>

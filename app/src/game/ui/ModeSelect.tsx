@@ -1,7 +1,6 @@
 // Selección de modo de juego. Solo "Jugar gratis" está activo hasta la Fase 4 (USDC).
 import { useGameStore } from "../store"
-import Menu from "./Menu"
-import type { MenuItem } from "./Menu"
+import Menu, { type MenuItem } from "./Menu"
 import styles from "./ui.module.css"
 
 const noop = () => undefined

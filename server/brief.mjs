@@ -1,16 +1,26 @@
 /** Expediente determinista para el asistente. Sin API key; el jurado lo ve siempre. */
 
-export function writeBrief({ pool, members, delivery, messages, summon, problems }) {
+export function writeBrief({
+	pool,
+	members,
+	delivery,
+	messages,
+	summon,
+	problems,
+}) {
 	const names = members.map((m) => m.name).join(", ")
 	const committed = Number(pool.committed_usdc)
 	const letter = pool.letter?.trim() || ""
 	const lastDelivery = delivery
 	const claim = summon.reason.trim()
-	const caller = members.find((m) => m.id === summon.caller_id)?.name ?? "Una pyme"
+	const caller =
+		members.find((m) => m.id === summon.caller_id)?.name ?? "Una pyme"
 	const devReplies = messages.filter(
-		(m) => m.role === "dev" && new Date(m.created_at) >= new Date(summon.created_at),
+		(m) =>
+			m.role === "dev" && new Date(m.created_at) >= new Date(summon.created_at),
 	)
-	const reply = devReplies.at(-1)?.body ?? "El dev todavía no contestó el reclamo."
+	const reply =
+		devReplies.at(-1)?.body ?? "El dev todavía no contestó el reclamo."
 
 	const suggestedDev = round2(committed * (2 / 3))
 	const suggestedRefund = round2(committed - suggestedDev)

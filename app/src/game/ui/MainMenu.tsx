@@ -1,8 +1,7 @@
 // Menú principal: título, navegación y ayuda de controles.
 import { useGamepadConnected } from "../input"
 import { useGameStore } from "../store"
-import Menu from "./Menu"
-import type { MenuItem } from "./Menu"
+import Menu, { type MenuItem } from "./Menu"
 import styles from "./ui.module.css"
 
 export default function MainMenu() {

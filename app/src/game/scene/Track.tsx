@@ -84,14 +84,25 @@ function Tile({ space }: { space: Space }) {
 	)
 }
 
-function StreetEdge({ from, to, index }: { from: Space; to: Space; index: number }) {
+function StreetEdge({
+	from,
+	to,
+	index,
+}: {
+	from: Space
+	to: Space
+	index: number
+}) {
 	const dx = to.x - from.x
 	const dz = to.z - from.z
 	const length = Math.hypot(dx, dz)
 	const color = SPACE_META[from.type].color
 	const angle = Math.atan2(dx, dz)
 	return (
-		<group position={[(from.x + to.x) / 2, 0, (from.z + to.z) / 2]} rotation={[0, angle, 0]}>
+		<group
+			position={[(from.x + to.x) / 2, 0, (from.z + to.z) / 2]}
+			rotation={[0, angle, 0]}
+		>
 			<mesh position={[-0.84, 0.09, 0]}>
 				<boxGeometry args={[0.1, 0.1, length]} />
 				<meshStandardMaterial color="#3c3e4a" roughness={0.75} />
@@ -134,7 +145,11 @@ function Lamp({
 		<group position={position}>
 			<mesh position={[0, 0.75, 0]}>
 				<cylinderGeometry args={[0.045, 0.06, 1.5, 6]} />
-				<meshStandardMaterial color="#2c2e3a" metalness={0.55} roughness={0.4} />
+				<meshStandardMaterial
+					color="#2c2e3a"
+					metalness={0.55}
+					roughness={0.4}
+				/>
 			</mesh>
 			<mesh position={[0, 1.55, 0]}>
 				<sphereGeometry args={[0.11, 10, 8]} />
@@ -156,7 +171,13 @@ function Lamp({
 	)
 }
 
-function Bear({ position, yaw }: { position: [number, number, number]; yaw: number }) {
+function Bear({
+	position,
+	yaw,
+}: {
+	position: [number, number, number]
+	yaw: number
+}) {
 	return (
 		<group position={position} rotation={[0, yaw, 0]} scale={0.72}>
 			<mesh position={[0, 0.42, 0]}>
@@ -195,12 +216,22 @@ function Bear({ position, yaw }: { position: [number, number, number]; yaw: numb
 	)
 }
 
-function Rocket({ position, yaw }: { position: [number, number, number]; yaw: number }) {
+function Rocket({
+	position,
+	yaw,
+}: {
+	position: [number, number, number]
+	yaw: number
+}) {
 	return (
 		<group position={position} rotation={[0, yaw, 0]} scale={0.85}>
 			<mesh position={[0, 0.48, 0]}>
 				<cylinderGeometry args={[0.12, 0.14, 0.62, 8]} />
-				<meshStandardMaterial color="#e7eef8" roughness={0.4} metalness={0.25} />
+				<meshStandardMaterial
+					color="#e7eef8"
+					roughness={0.4}
+					metalness={0.25}
+				/>
 			</mesh>
 			<mesh position={[0, 0.92, 0]}>
 				<coneGeometry args={[0.12, 0.32, 8]} />
@@ -263,7 +294,11 @@ function StarPlaza() {
 			</mesh>
 			<mesh position={[0, 0.16, 0]}>
 				<cylinderGeometry args={[0.72, 0.82, 0.14, 6]} />
-				<meshStandardMaterial color="#3a3224" roughness={0.55} metalness={0.25} />
+				<meshStandardMaterial
+					color="#3a3224"
+					roughness={0.55}
+					metalness={0.25}
+				/>
 			</mesh>
 			<mesh position={[0, 0.72, 0]} rotation={[0, Math.PI / 4, 0]}>
 				<octahedronGeometry args={[0.42, 0]} />
@@ -311,13 +346,22 @@ export default function Track() {
 		<group>
 			{asphalt ? (
 				<mesh geometry={asphalt}>
-					<meshStandardMaterial color="#1a1b22" roughness={0.92} metalness={0.05} />
+					<meshStandardMaterial
+						color="#1a1b22"
+						roughness={0.92}
+						metalness={0.05}
+					/>
 				</mesh>
 			) : null}
 			{BOARD.map((space, index) => {
 				const next = BOARD[(space.index + 1) % BOARD.length]
 				return next ? (
-					<StreetEdge key={`edge-${space.index}`} from={space} to={next} index={index} />
+					<StreetEdge
+						key={`edge-${space.index}`}
+						from={space}
+						to={next}
+						index={index}
+					/>
 				) : null
 			})}
 			{BOARD.map((space) => (

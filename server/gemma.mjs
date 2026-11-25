@@ -55,7 +55,10 @@ export async function gemmaReady() {
 		const data = await res.json()
 		const names = (data.models ?? []).map((m) => m.name ?? "")
 		return {
-			ok: names.some((n) => n === MODEL || n.startsWith(`${MODEL}:`) || n.startsWith("gemma4")),
+			ok: names.some(
+				(n) =>
+					n === MODEL || n.startsWith(`${MODEL}:`) || n.startsWith("gemma4"),
+			),
 			model: MODEL,
 		}
 	} catch {

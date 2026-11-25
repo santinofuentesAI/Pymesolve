@@ -22,7 +22,7 @@ test("plantillas Gemma sin Ollama ni HTTP", async (t) => {
 		},
 	)
 
-	await t.test('twinSummaryFallback con web habla de página o WhatsApp', () => {
+	await t.test("twinSummaryFallback con web habla de página o WhatsApp", () => {
 		const text = twinSummaryFallback("web", ["A"], 1)
 		assert.match(text, /página|whatsapp/i)
 	})
@@ -36,7 +36,11 @@ test("plantillas Gemma sin Ollama ni HTTP", async (t) => {
 					category: "videos",
 					body: "El lunes a las 6:30, casado en plato blanco.",
 				},
-				{ id: "pyme-soda", name: "Soda El Casado", neighborhood: "Desamparados" },
+				{
+					id: "pyme-soda",
+					name: "Soda El Casado",
+					neighborhood: "Desamparados",
+				},
 			)
 			assert.ok(bullets.length >= 4)
 			const combined = bullets.join(" ")
@@ -145,12 +149,14 @@ test("plantillas Gemma sin Ollama ni HTTP", async (t) => {
 		},
 	)
 
-	await t.test("gemmaReady sin Ollama devuelve ok: false y el modelo", async () => {
-		const status = await gemmaReady()
-		assert.deepEqual(status, {
-			ok: false,
-			model: process.env.PYMESOLVE_MODEL ?? "gemma4:e2b",
-		})
-	})
+	await t.test(
+		"gemmaReady sin Ollama devuelve ok: false y el modelo",
+		async () => {
+			const status = await gemmaReady()
+			assert.deepEqual(status, {
+				ok: false,
+				model: process.env.PYMESOLVE_MODEL ?? "gemma4:e2b",
+			})
+		},
+	)
 })
-

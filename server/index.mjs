@@ -39,6 +39,13 @@ function empty(res) {
 }
 
 async function readBody(req) {
+	if (req.body !== undefined) {
+		if (typeof req.body === "string") return JSON.parse(req.body || "{}")
+		if (Buffer.isBuffer(req.body)) {
+			return JSON.parse(req.body.toString("utf8") || "{}")
+		}
+		if (typeof req.body === "object" && req.body !== null) return req.body
+	}
 	const chunks = []
 	for await (const c of req) chunks.push(c)
 	if (!chunks.length) return {}
@@ -89,9 +96,7 @@ function poolDetail(id) {
 		.prepare("SELECT * FROM deliveries WHERE pool_id = ? ORDER BY id")
 		.all(id)
 	const summon = db
-		.prepare(
-			"SELECT * FROM summons WHERE pool_id = ? ORDER BY id DESC LIMIT 1",
-		)
+		.prepare("SELECT * FROM summons WHERE pool_id = ? ORDER BY id DESC LIMIT 1")
 		.get(id)
 	const dev = pool.dev_id
 		? db.prepare("SELECT * FROM users WHERE id = ?").get(pool.dev_id)
@@ -110,7 +115,9 @@ async function briefForPool(pool) {
 	const problems = pool?.problems ?? []
 	if (problems.length === 0) return { ...encargoBriefFallback([]), ia: false }
 	const key = `pool:${pool.id}:brief`
-	const cached = db.prepare("SELECT bullets FROM card_copy WHERE key = ?").get(key)
+	const cached = db
+		.prepare("SELECT bullets FROM card_copy WHERE key = ?")
+		.get(key)
 	if (cached) {
 		try {
 			const parsed = JSON.parse(cached.bullets)
@@ -130,7 +137,10 @@ async function briefForPool(pool) {
 	)
 	const fallback = encargoBriefFallback(problems)
 	const puntos = Array.isArray(packed?.puntos)
-		? packed.puntos.map((p) => String(p)).filter(Boolean).slice(0, problems.length)
+		? packed.puntos
+				.map((p) => String(p))
+				.filter(Boolean)
+				.slice(0, problems.length)
 		: []
 	const brief = {
 		lede: packed?.lede ? String(packed.lede) : fallback.lede,
@@ -145,7 +155,9 @@ async function briefForPool(pool) {
 
 async function bulletsFor(user) {
 	const key = `user:${user.id}:${user.verified}`
-	const cached = db.prepare("SELECT bullets FROM card_copy WHERE key = ?").get(key)
+	const cached = db
+		.prepare("SELECT bullets FROM card_copy WHERE key = ?")
+		.get(key)
 	if (cached) {
 		try {
 			return JSON.parse(cached.bullets)
@@ -209,9 +221,13 @@ function createPoolFromProblems(problemIds, summary, actorId = "") {
 			)
 			.get(id),
 	)
-	if (problems.some((p) => !p)) return { error: "No está ese problema.", status: 404 }
+	if (problems.some((p) => !p))
+		return { error: "No está ese problema.", status: 404 }
 	if (problems.some((p) => p.pool_id)) {
-		return { error: "Uno de esos problemas ya está en un encargo.", status: 409 }
+		return {
+			error: "Uno de esos problemas ya está en un encargo.",
+			status: 409,
+		}
 	}
 	const cats = new Set(problems.map((p) => p.category))
 	if (cats.size !== 1) {
@@ -243,7 +259,7 @@ function createPoolFromProblems(problemIds, summary, actorId = "") {
 	return { pool: poolDetail(poolId) }
 }
 
-const server = createServer(async (req, res) => {
+export async function handleRequest(req, res) {
 	try {
 		if (req.method === "OPTIONS") return empty(res)
 		const url = new URL(req.url ?? "/", "http://127.0.0.1")
@@ -287,8 +303,13 @@ const server = createServer(async (req, res) => {
 			const title = url.searchParams.get("title") ?? ""
 			const body = url.searchParams.get("body") ?? ""
 			const category = url.searchParams.get("category") ?? ""
-			const excludeId = Number(url.searchParams.get("excludeId") ?? 0) || undefined
-			const twins = findTwins(listProblems({ category }), { title, body, category }, { excludeId }).slice(0, 3)
+			const excludeId =
+				Number(url.searchParams.get("excludeId") ?? 0) || undefined
+			const twins = findTwins(
+				listProblems({ category }),
+				{ title, body, category },
+				{ excludeId },
+			).slice(0, 3)
 			const names = twins.map((t) => t.pymeName)
 			const amountUsdc = twins.reduce((s, t) => s + Number(t.amountUsdc), 0)
 			let summary = twinSummaryFallback(category, names, twins.length || 1)
@@ -307,7 +328,9 @@ const server = createServer(async (req, res) => {
 
 		const userMatch = path.match(/^\/api\/users\/([^/]+)$/)
 		if (userMatch && req.method === "GET") {
-			const row = db.prepare("SELECT * FROM users WHERE id = ?").get(decodeURIComponent(userMatch[1]))
+			const row = db
+				.prepare("SELECT * FROM users WHERE id = ?")
+				.get(decodeURIComponent(userMatch[1]))
 			if (!row) return send(res, 404, { error: "No está esa persona." })
 			const pedido =
 				row.kind === "pyme"
@@ -355,10 +378,22 @@ const server = createServer(async (req, res) => {
 			)
 			if (kind === "dev") {
 				const proofs = [
-					body.github ? ["github", /^https?:/.test(body.github) ? body.github : `https://github.com/${body.github}`] : null,
+					body.github
+						? [
+								"github",
+								/^https?:/.test(body.github)
+									? body.github
+									: `https://github.com/${body.github}`,
+							]
+						: null,
 					body.drive ? ["drive", body.drive] : null,
 					body.social ? ["portfolio", body.social] : null,
-					body.linkedin ? [/fiverr/i.test(body.linkedin) ? "fiverr" : "linkedin", body.linkedin] : null,
+					body.linkedin
+						? [
+								/fiverr/i.test(body.linkedin) ? "fiverr" : "linkedin",
+								body.linkedin,
+							]
+						: null,
 				].filter(Boolean)
 				for (const [kindProof, url] of proofs) {
 					const exists = db
@@ -373,12 +408,18 @@ const server = createServer(async (req, res) => {
 				}
 			}
 			db.prepare("DELETE FROM card_copy WHERE key LIKE ?").run(`user:${id}:%`)
-			return send(res, 201, db.prepare("SELECT * FROM users WHERE id = ?").get(id))
+			return send(
+				res,
+				201,
+				db.prepare("SELECT * FROM users WHERE id = ?").get(id),
+			)
 		}
 
 		if (path === "/api/cards" && req.method === "GET") {
 			const kind = url.searchParams.get("kind") === "dev" ? "dev" : "pyme"
-			const rows = db.prepare("SELECT * FROM users WHERE kind = ? ORDER BY name").all(kind)
+			const rows = db
+				.prepare("SELECT * FROM users WHERE kind = ? ORDER BY name")
+				.all(kind)
 			const cards = []
 			for (const row of rows) {
 				const pedido =
@@ -503,11 +544,17 @@ const server = createServer(async (req, res) => {
 
 		if (path === "/api/interests" && req.method === "POST") {
 			const body = await readBody(req)
-			if (!actor.id) return send(res, 401, { error: "Elegí quién sos en Ajustes." })
+			if (!actor.id)
+				return send(res, 401, { error: "Elegí quién sos en Ajustes." })
 			try {
 				db.prepare(
 					`INSERT INTO interests (actor_id, target_id, kind, created_at) VALUES (?, ?, ?, ?)`,
-				).run(actor.id, String(body.targetId), body.kind === "dev" ? "dev" : "pyme", nowIso())
+				).run(
+					actor.id,
+					String(body.targetId),
+					body.kind === "dev" ? "dev" : "pyme",
+					nowIso(),
+				)
 			} catch {
 				/* already saved */
 			}
@@ -541,7 +588,8 @@ const server = createServer(async (req, res) => {
 
 		if (path === "/api/problems" && req.method === "POST") {
 			const body = await readBody(req)
-			if (!actor.id) return send(res, 401, { error: "Elegí una pyme en Ajustes." })
+			if (!actor.id)
+				return send(res, 401, { error: "Elegí una pyme en Ajustes." })
 			const info = db
 				.prepare(
 					`INSERT INTO problems (pyme_id, title, category, body, amount_usdc, created_at)
@@ -565,12 +613,18 @@ const server = createServer(async (req, res) => {
 					id,
 				)
 			}
-			return send(res, 201, problemRow(
-				db.prepare(
-					`SELECT p.*, u.name AS pyme_name, u.neighborhood
+			return send(
+				res,
+				201,
+				problemRow(
+					db
+						.prepare(
+							`SELECT p.*, u.name AS pyme_name, u.neighborhood
 					 FROM problems p JOIN users u ON u.id = p.pyme_id WHERE p.id = ?`,
-				).get(id),
-			))
+						)
+						.get(id),
+				),
+			)
 		}
 
 		if (path === "/api/pools" && req.method === "GET") {
@@ -608,15 +662,17 @@ const server = createServer(async (req, res) => {
 					shareUsdc: 10,
 					soloUsdc: row.committed_usdc,
 					waiting: db
-						.prepare("SELECT COUNT(*) AS n FROM molde_signups WHERE pool_id = ?")
+						.prepare(
+							"SELECT COUNT(*) AS n FROM molde_signups WHERE pool_id = ?",
+						)
 						.get(row.id).n,
 					joined: Boolean(
 						actor.id &&
-							db
-								.prepare(
-									"SELECT 1 AS ok FROM molde_signups WHERE pool_id = ? AND actor_id = ?",
-								)
-								.get(row.id, actor.id),
+						db
+							.prepare(
+								"SELECT 1 AS ok FROM molde_signups WHERE pool_id = ? AND actor_id = ?",
+							)
+							.get(row.id, actor.id),
 					),
 				})),
 			)
@@ -679,7 +735,12 @@ const server = createServer(async (req, res) => {
 			try {
 				db.prepare(
 					`INSERT INTO ecos (pool_id, pyme_id, note, created_at) VALUES (?, ?, ?, ?)`,
-				).run(id, actor.id, String(body.note ?? "Lo usamos en el local."), nowIso())
+				).run(
+					id,
+					actor.id,
+					String(body.note ?? "Lo usamos en el local."),
+					nowIso(),
+				)
 			} catch {
 				return send(res, 409, { error: "Este comercio ya dejó su eco." })
 			}
@@ -688,8 +749,13 @@ const server = createServer(async (req, res) => {
 
 		if (path === "/api/pools" && req.method === "POST") {
 			const body = await readBody(req)
-			const created = createPoolFromProblems(body.problemIds ?? [], body.summary, actor.id)
-			if (created.error) return send(res, created.status, { error: created.error })
+			const created = createPoolFromProblems(
+				body.problemIds ?? [],
+				body.summary,
+				actor.id,
+			)
+			if (created.error)
+				return send(res, created.status, { error: created.error })
 			return send(res, 201, created.pool)
 		}
 
@@ -727,11 +793,13 @@ const server = createServer(async (req, res) => {
 		const joinMatch = path.match(/^\/api\/pools\/(\d+)\/join$/)
 		if (joinMatch && req.method === "POST") {
 			const id = Number(joinMatch[1])
-			if (!actor.id) return send(res, 401, { error: "Elegí una pyme en Ajustes." })
+			if (!actor.id)
+				return send(res, 401, { error: "Elegí una pyme en Ajustes." })
 			const member = db
 				.prepare("SELECT * FROM pool_members WHERE pool_id = ? AND pyme_id = ?")
 				.get(id, actor.id)
-			if (!member) return send(res, 403, { error: "Este encargo no es de tu comercio." })
+			if (!member)
+				return send(res, 403, { error: "Este encargo no es de tu comercio." })
 			db.prepare(
 				"UPDATE pool_members SET joined = 1 WHERE pool_id = ? AND pyme_id = ?",
 			).run(id, actor.id)
@@ -741,7 +809,9 @@ const server = createServer(async (req, res) => {
 				)
 				.get(id).n
 			if (pending === 0) {
-				db.prepare("UPDATE pools SET status = 'Open' WHERE id = ? AND status = 'Proposed'").run(id)
+				db.prepare(
+					"UPDATE pools SET status = 'Open' WHERE id = ? AND status = 'Proposed'",
+				).run(id)
 			}
 			db.prepare(
 				`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
@@ -754,7 +824,10 @@ const server = createServer(async (req, res) => {
 		if (claimMatch && req.method === "POST") {
 			const id = Number(claimMatch[1])
 			const body = await readBody(req)
-			if (actor.role !== "dev") return send(res, 403, { error: "Solo un dev verificado toma encargos." })
+			if (actor.role !== "dev")
+				return send(res, 403, {
+					error: "Solo un dev verificado toma encargos.",
+				})
 			const dev = db.prepare("SELECT * FROM users WHERE id = ?").get(actor.id)
 			if (!dev?.verified) {
 				return send(res, 403, { error: "La mesa todavía no te verificó." })
@@ -765,14 +838,21 @@ const server = createServer(async (req, res) => {
 					actor.id,
 				)
 			}
-			const took = db.prepare(
-				"UPDATE pools SET dev_id = ?, status = 'Claimed' WHERE id = ? AND status = 'Open'",
-			).run(actor.id, id)
+			const took = db
+				.prepare(
+					"UPDATE pools SET dev_id = ?, status = 'Claimed' WHERE id = ? AND status = 'Open'",
+				)
+				.run(actor.id, id)
 			if (took.changes > 0) {
 				db.prepare(
 					`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
 					 VALUES (?, ?, 'dev', 'system', ?, ?)`,
-				).run(id, actor.id, `${dev.name} tomó el trabajo. Se abre el chat.`, nowIso())
+				).run(
+					id,
+					actor.id,
+					`${dev.name} tomó el trabajo. Se abre el chat.`,
+					nowIso(),
+				)
 			}
 			return send(res, 200, poolDetail(id))
 		}
@@ -797,7 +877,13 @@ const server = createServer(async (req, res) => {
 			db.prepare(
 				`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
 				 VALUES (?, ?, ?, 'chat', ?, ?)`,
-			).run(id, actor.id, actor.role || "pyme", String(body.body ?? "").slice(0, 2000), nowIso())
+			).run(
+				id,
+				actor.id,
+				actor.role || "pyme",
+				String(body.body ?? "").slice(0, 2000),
+				nowIso(),
+			)
 			return send(res, 201, messagesFor(id))
 		}
 
@@ -816,11 +902,9 @@ const server = createServer(async (req, res) => {
 				nowIso(),
 			)
 			if (body.letter) {
-				db.prepare("UPDATE pools SET letter = ?, letter_hash = ? WHERE id = ?").run(
-					body.letter,
-					body.letterHash ?? "",
-					id,
-				)
+				db.prepare(
+					"UPDATE pools SET letter = ?, letter_hash = ? WHERE id = ?",
+				).run(body.letter, body.letterHash ?? "", id)
 			}
 			if (body.kind !== "plan") {
 				db.prepare(
@@ -844,7 +928,9 @@ const server = createServer(async (req, res) => {
 			if (left === 0) {
 				db.prepare("UPDATE pools SET status = 'Funded' WHERE id = ?").run(id)
 			} else {
-				db.prepare("UPDATE pools SET status = 'EscrowReady' WHERE id = ? AND status = 'Claimed'").run(id)
+				db.prepare(
+					"UPDATE pools SET status = 'EscrowReady' WHERE id = ? AND status = 'Claimed'",
+				).run(id)
 			}
 			return send(res, 200, poolDetail(id))
 		}
@@ -869,7 +955,8 @@ const server = createServer(async (req, res) => {
 			const id = Number(summonMatch[1])
 			const body = await readBody(req)
 			const reason = String(body.reason ?? "").trim()
-			if (!reason) return send(res, 400, { error: "Escribí por qué querés pagar menos." })
+			if (!reason)
+				return send(res, 400, { error: "Escribí por qué querés pagar menos." })
 			const info = db
 				.prepare(
 					`INSERT INTO summons (pool_id, caller_id, reason, status, created_at)
@@ -898,7 +985,13 @@ const server = createServer(async (req, res) => {
 			db.prepare(
 				`INSERT INTO briefs (summon_id, body, suggested_dev, suggested_refund, created_at)
 				 VALUES (?, ?, ?, ?, ?)`,
-			).run(summonId, brief.body, brief.suggestedDev, brief.suggestedRefund, nowIso())
+			).run(
+				summonId,
+				brief.body,
+				brief.suggestedDev,
+				brief.suggestedRefund,
+				nowIso(),
+			)
 			return send(res, 201, { summonId, pool: poolDetail(id), brief })
 		}
 
@@ -921,7 +1014,8 @@ const server = createServer(async (req, res) => {
 
 		const oneSummon = path.match(/^\/api\/summons\/(\d+)$/)
 		if (oneSummon && req.method === "GET") {
-			if (actor.role !== "admin") return send(res, 403, { error: "Solo el asistente." })
+			if (actor.role !== "admin")
+				return send(res, 403, { error: "Solo el asistente." })
 			const id = Number(oneSummon[1])
 			const summon = db.prepare("SELECT * FROM summons WHERE id = ?").get(id)
 			if (!summon) return send(res, 404, { error: "No está esa llamada." })
@@ -940,13 +1034,18 @@ const server = createServer(async (req, res) => {
 
 		const verdict = path.match(/^\/api\/summons\/(\d+)\/verdict$/)
 		if (verdict && req.method === "POST") {
-			if (actor.role !== "admin") return send(res, 403, { error: "Solo el asistente firma." })
+			if (actor.role !== "admin")
+				return send(res, 403, { error: "Solo el asistente firma." })
 			const id = Number(verdict[1])
 			const body = await readBody(req)
 			const summon = db.prepare("SELECT * FROM summons WHERE id = ?").get(id)
 			if (!summon) return send(res, 404, { error: "No está esa llamada." })
-			db.prepare("UPDATE summons SET status = 'sentenciado' WHERE id = ?").run(id)
-			db.prepare("UPDATE pools SET status = 'Resolved' WHERE id = ?").run(summon.pool_id)
+			db.prepare("UPDATE summons SET status = 'sentenciado' WHERE id = ?").run(
+				id,
+			)
+			db.prepare("UPDATE pools SET status = 'Resolved' WHERE id = ?").run(
+				summon.pool_id,
+			)
 			db.prepare(
 				`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
 				 VALUES (?, ?, 'admin', 'system', ?, ?)`,
@@ -993,7 +1092,11 @@ const server = createServer(async (req, res) => {
 					`INSERT INTO proofs (user_id, kind, url, note, status) VALUES (?, 'social', ?, '', 'pendiente')`,
 				).run(id, body.social)
 			}
-			return send(res, 201, db.prepare("SELECT * FROM users WHERE id = ?").get(id))
+			return send(
+				res,
+				201,
+				db.prepare("SELECT * FROM users WHERE id = ?").get(id),
+			)
 		}
 
 		if (path === "/api/altas" && req.method === "GET") {
@@ -1009,7 +1112,8 @@ const server = createServer(async (req, res) => {
 
 		const verify = path.match(/^\/api\/proofs\/(\d+)$/)
 		if (verify && req.method === "PATCH") {
-			if (actor.role !== "admin") return send(res, 403, { error: "Solo la mesa." })
+			if (actor.role !== "admin")
+				return send(res, 403, { error: "Solo la mesa." })
 			const body = await readBody(req)
 			const id = Number(verify[1])
 			const proof = db.prepare("SELECT * FROM proofs WHERE id = ?").get(id)
@@ -1019,7 +1123,9 @@ const server = createServer(async (req, res) => {
 				id,
 			)
 			if (body.status === "aprobado") {
-				db.prepare("UPDATE users SET verified = 1 WHERE id = ?").run(proof.user_id)
+				db.prepare("UPDATE users SET verified = 1 WHERE id = ?").run(
+					proof.user_id,
+				)
 			}
 			return send(res, 200, { ok: true })
 		}
@@ -1031,12 +1137,17 @@ const server = createServer(async (req, res) => {
 				fetch(`https://api.github.com/users/${user}`, {
 					headers: { "user-agent": "encomun" },
 				}),
-				fetch(`https://api.github.com/users/${user}/repos?per_page=5&sort=updated`, {
-					headers: { "user-agent": "encomun" },
-				}),
+				fetch(
+					`https://api.github.com/users/${user}/repos?per_page=5&sort=updated`,
+					{
+						headers: { "user-agent": "encomun" },
+					},
+				),
 			])
 			if (!profile.ok) {
-				return send(res, 404, { error: "Ese GitHub no existe o no es público." })
+				return send(res, 404, {
+					error: "Ese GitHub no existe o no es público.",
+				})
 			}
 			const p = await profile.json()
 			const r = repos.ok ? await repos.json() : []
@@ -1070,19 +1181,33 @@ const server = createServer(async (req, res) => {
 			const id = Number(offerList[1])
 			const body = await readBody(req)
 			const amount = Number(body.amountUsdc)
-			if (!actor.id) return send(res, 401, { error: "Elegí quién sos en Ajustes." })
+			if (!actor.id)
+				return send(res, 401, { error: "Elegí quién sos en Ajustes." })
 			if (!Number.isInteger(amount) || amount < 1 || amount > 200) {
 				return send(res, 400, { error: "El monto va de 1 a 200 USDC." })
 			}
 			const pool = db.prepare("SELECT * FROM pools WHERE id = ?").get(id)
 			if (!pool) return send(res, 404, { error: "No está ese encargo." })
-			if (["Funded", "Delivered", "Released", "Resolved", "Cancelled"].includes(pool.status)) {
-				return send(res, 409, { error: "El retén ya tiene plata. El monto queda quieto." })
+			if (
+				["Funded", "Delivered", "Released", "Resolved", "Cancelled"].includes(
+					pool.status,
+				)
+			) {
+				return send(res, 409, {
+					error: "El retén ya tiene plata. El monto queda quieto.",
+				})
 			}
 			db.prepare(
 				`INSERT INTO offers (pool_id, actor_id, role, amount_usdc, status, note, created_at)
 				 VALUES (?, ?, ?, ?, 'open', ?, ?)`,
-			).run(id, actor.id, actor.role || "pyme", amount, String(body.note ?? ""), nowIso())
+			).run(
+				id,
+				actor.id,
+				actor.role || "pyme",
+				amount,
+				String(body.note ?? ""),
+				nowIso(),
+			)
 			db.prepare(
 				`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
 				 VALUES (?, ?, ?, 'system', ?, ?)`,
@@ -1095,17 +1220,25 @@ const server = createServer(async (req, res) => {
 			)
 			return send(res, 201, poolDetail(id).offers)
 		}
-		const acceptOffer = path.match(/^\/api\/pools\/(\d+)\/offers\/(\d+)\/accept$/)
+		const acceptOffer = path.match(
+			/^\/api\/pools\/(\d+)\/offers\/(\d+)\/accept$/,
+		)
 		if (acceptOffer && req.method === "POST") {
 			const poolId = Number(acceptOffer[1])
 			const offerId = Number(acceptOffer[2])
-			const offer = db.prepare("SELECT * FROM offers WHERE id = ? AND pool_id = ?").get(offerId, poolId)
+			const offer = db
+				.prepare("SELECT * FROM offers WHERE id = ? AND pool_id = ?")
+				.get(offerId, poolId)
 			if (!offer) return send(res, 404, { error: "No está esa propuesta." })
 			if (offer.actor_id === actor.id) {
 				return send(res, 403, { error: "La otra parte tiene que aceptar." })
 			}
-			db.prepare("UPDATE offers SET status = 'accepted' WHERE id = ?").run(offerId)
-			db.prepare("UPDATE offers SET status = 'rejected' WHERE pool_id = ? AND status = 'open'").run(poolId)
+			db.prepare("UPDATE offers SET status = 'accepted' WHERE id = ?").run(
+				offerId,
+			)
+			db.prepare(
+				"UPDATE offers SET status = 'rejected' WHERE pool_id = ? AND status = 'open'",
+			).run(poolId)
 			if (offer.role === "pyme") {
 				db.prepare(
 					"UPDATE pool_members SET amount_usdc = ? WHERE pool_id = ? AND pyme_id = ?",
@@ -1116,9 +1249,14 @@ const server = createServer(async (req, res) => {
 				).run(offer.amount_usdc, poolId, actor.id)
 			}
 			const committed = db
-				.prepare("SELECT SUM(amount_usdc) AS n FROM pool_members WHERE pool_id = ?")
+				.prepare(
+					"SELECT SUM(amount_usdc) AS n FROM pool_members WHERE pool_id = ?",
+				)
 				.get(poolId).n
-			db.prepare("UPDATE pools SET committed_usdc = ? WHERE id = ?").run(committed, poolId)
+			db.prepare("UPDATE pools SET committed_usdc = ? WHERE id = ?").run(
+				committed,
+				poolId,
+			)
 			db.prepare(
 				`INSERT INTO messages (pool_id, actor_id, role, kind, body, created_at)
 				 VALUES (?, ?, ?, 'system', ?, ?)`,
@@ -1135,10 +1273,15 @@ const server = createServer(async (req, res) => {
 		return send(res, 404, { error: "No está esa ruta." })
 	} catch (err) {
 		console.error(err)
-		return send(res, 500, { error: err instanceof Error ? err.message : "Falló el servidor." })
+		return send(res, 500, {
+			error: err instanceof Error ? err.message : "Falló el servidor.",
+		})
 	}
-})
+}
 
-server.listen(PORT, "127.0.0.1", () => {
-	console.log(`PymeSolve mesa local en http://127.0.0.1:${PORT}`)
-})
+if (!process.env.VERCEL) {
+	const server = createServer(handleRequest)
+	server.listen(PORT, "127.0.0.1", () => {
+		console.log(`PymeSolve mesa local en http://127.0.0.1:${PORT}`)
+	})
+}

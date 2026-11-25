@@ -120,7 +120,12 @@ fn usdc(env: &Env) -> TokenClient<'_> {
 }
 
 fn require_open(env: &Env) -> Result<(), Error> {
-    if env.storage().instance().get(&DataKey::Abierta).unwrap_or(false) {
+    if env
+        .storage()
+        .instance()
+        .get(&DataKey::Abierta)
+        .unwrap_or(false)
+    {
         Ok(())
     } else {
         Err(Error::NotOpen)
@@ -242,7 +247,12 @@ impl Fondos {
     /// La tesorera firma una sola vez y nombra el asiento del adelanto.
     pub fn abrir(env: Env, tesorera: Address, asiento: Address) -> Result<(), Error> {
         tesorera.require_auth();
-        if env.storage().instance().get(&DataKey::Abierta).unwrap_or(false) {
+        if env
+            .storage()
+            .instance()
+            .get(&DataKey::Abierta)
+            .unwrap_or(false)
+        {
             return Err(Error::AlreadyOpen);
         }
         env.storage().instance().set(&DataKey::Tesorera, &tesorera);
@@ -315,10 +325,12 @@ impl Fondos {
         }
         set_jar(&env, jar, have - amount);
         set_apartado(&env, apartado(&env) + amount);
-        let id: u32 = env.storage().instance().get(&DataKey::LineCount).unwrap_or(0);
-        env.storage()
+        let id: u32 = env
+            .storage()
             .instance()
-            .set(&DataKey::LineCount, &(id + 1));
+            .get(&DataKey::LineCount)
+            .unwrap_or(0);
+        env.storage().instance().set(&DataKey::LineCount, &(id + 1));
         bump_instance(&env);
         save_line(
             &env,
@@ -346,11 +358,7 @@ impl Fondos {
         if testigo == line.asker || testigo == tesorera {
             return Err(Error::Unauthorized);
         }
-        usdc(&env).transfer(
-            &env.current_contract_address(),
-            &line.asker,
-            &line.amount,
-        );
+        usdc(&env).transfer(&env.current_contract_address(), &line.asker, &line.amount);
         set_apartado(&env, apartado(&env) - line.amount);
         line.status = LineStatus::Visto;
         save_line(&env, &line);
@@ -418,7 +426,10 @@ impl Fondos {
     }
 
     pub fn abierta(env: Env) -> bool {
-        env.storage().instance().get(&DataKey::Abierta).unwrap_or(false)
+        env.storage()
+            .instance()
+            .get(&DataKey::Abierta)
+            .unwrap_or(false)
     }
 
     pub fn es_socio(env: Env, socio: Address) -> bool {

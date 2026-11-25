@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { errorMessage } from "../../lib/errors"
 import { api } from "../api"
 import { useMode } from "../mode"
 import { formatUsdc } from "../money"
-import { setAppMode } from "../theme"
 import styles from "../styles.module.css"
 import { type ChatMessage, type Pool, type Role } from "../types"
 
@@ -40,7 +39,8 @@ function rolEnClaro(role: Role): string {
 function bubbleClass(kind: string, role: Role, mine: boolean): string {
 	if (kind === "system") return `${styles.bubble} ${styles.system}`
 	if (mine) return `${styles.bubble} ${styles.bubbleMine}`
-	if (role === "dev") return `${styles.bubble} ${styles.bubbleOther} ${styles.bubbleOficio}`
+	if (role === "dev")
+		return `${styles.bubble} ${styles.bubbleOther} ${styles.bubbleOficio}`
 	return `${styles.bubble} ${styles.bubbleOther}`
 }
 
@@ -52,6 +52,7 @@ export function Chats() {
 	const [draft, setDraft] = useState("")
 	const [note, setNote] = useState("")
 	const bottom = useRef<HTMLDivElement>(null)
+	const msgId = useId()
 	const pools = useQuery({ queryKey: ["pools"], queryFn: api.pools })
 	const list = mios(pools.data ?? [], role, actorId)
 	const poolId = Number(id)
@@ -88,7 +89,7 @@ export function Chats() {
 		mutationFn: (pool: Pool) => api.claim(pool.id),
 		onSuccess: async (pool) => {
 			await qc.invalidateQueries({ queryKey: ["pools"] })
-			nav(`/chats/${pool.id}`)
+			void nav(`/chats/${pool.id}`)
 		},
 		onError: (e) => setNote(errorMessage(e)),
 	})
@@ -96,8 +97,13 @@ export function Chats() {
 	if (role === "admin") {
 		return (
 			<section>
-				<h1 className={styles.display}>Los chats de la mesa están en la bandeja.</h1>
-				<Link to="/asistente">
+				<div className={styles.pageHeader}>
+					<p className={styles.kicker}>Chats</p>
+					<h1 className={styles.display}>
+						Los chats de la mesa están en la bandeja.
+					</h1>
+				</div>
+				<Link className={styles.block} to="/asistente">
 					<button type="button" className={styles.primary}>
 						Abrir bandeja
 					</button>
@@ -110,12 +116,14 @@ export function Chats() {
 
 	return (
 		<section className={styles.chatPage}>
-			<p className={styles.kicker}>Chats</p>
-			<h1 className={styles.display}>
-				{role === "dev" ? "Tus chats con pymes." : "Tus chats del encargo."}
-			</h1>
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>Chats</p>
+				<h1 className={styles.display}>
+					{role === "dev" ? "Tus chats con pymes." : "Tus chats del encargo."}
+				</h1>
+			</div>
 			{note ? <p className={styles.note}>{note}</p> : null}
-			{pools.isLoading ? <p>Abriendo chats…</p> : null}
+			{pools.isLoading ? <p className={styles.empty}>Abriendo chats…</p> : null}
 
 			{!pools.isLoading && list.length === 0 ? (
 				<>
@@ -149,26 +157,20 @@ export function Chats() {
 							))}
 						</div>
 					) : (
-						<p>
-							<Link className={styles.link} to="/encargos">
-								Ver encargos
-							</Link>
-						</p>
+						<Link className={styles.block} to="/encargos">
+							<button type="button">Ver encargos</button>
+						</Link>
 					)}
-					<button
-						type="button"
-						className={styles.invite}
-						onClick={() => {
-							setAppMode("dopamina")
-							nav("/")
-						}}
-					>
-						<span className={styles.kicker}>Opcional</span>
-						<strong>
-							{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
-						</strong>
-						<em>A la derecha se pone verde. A la izquierda se va.</em>
-					</button>
+					<Link to="/dopamina" className={styles.invite}>
+						<span className={styles.inviteBody}>
+							<span className={styles.kicker}>Dopamina · feed vertical</span>
+							<strong>
+								{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
+							</strong>
+							<em>Deslizá vertical para guardar en Gente que me sirve.</em>
+						</span>
+						<span className={styles.badge}>Abrir</span>
+					</Link>
 				</>
 			) : null}
 
@@ -179,7 +181,7 @@ export function Chats() {
 							key={p.id}
 							type="button"
 							className={`${styles.listRow} ${picked?.id === p.id ? styles.primary : ""}`}
-							onClick={() => nav(`/chats/${p.id}`)}
+							onClick={() => void nav(`/chats/${p.id}`)}
 						>
 							<div>
 								<p className={styles.kicker}>
@@ -198,10 +200,15 @@ export function Chats() {
 
 			{picked ? (
 				<div className={styles.thread}>
-					<p className={styles.kicker}>
-						{picked.members.length} comercios · {formatUsdc(picked.committed_usdc)}{" "}
-						USDC
-					</p>
+					<div className={styles.cardHead}>
+						<p className={styles.kicker}>
+							{picked.members.length} comercios ·{" "}
+							{formatUsdc(picked.committed_usdc)} USDC
+						</p>
+						<Link className={styles.link} to={`/encargo/${picked.id}`}>
+							Ver el encargo
+						</Link>
+					</div>
 					<p>
 						<strong>{picked.title}</strong>
 					</p>
@@ -210,7 +217,9 @@ export function Chats() {
 						{picked.dev_id === actorId ? " · vos el oficio" : ""}
 					</p>
 					<div className={styles.chat}>
-						{chat.isLoading ? <p>Abriendo el hilo…</p> : null}
+						{chat.isLoading ? (
+							<p className={styles.empty}>Abriendo el hilo…</p>
+						) : null}
 						{(chat.data ?? []).length === 0 && !chat.isLoading ? (
 							<p className={styles.empty}>Escribí el primer mensaje.</p>
 						) : null}
@@ -227,8 +236,20 @@ export function Chats() {
 						))}
 						<div ref={bottom} />
 					</div>
-					<div className={styles.composer}>
+					<form
+						className={styles.composer}
+						onSubmit={(e) => {
+							e.preventDefault()
+							if (draft.trim() && !send.isPending) {
+								send.mutate(draft.trim())
+							}
+						}}
+					>
+						<label htmlFor={msgId} className={styles.visuallyHidden}>
+							Mensaje en el chat
+						</label>
 						<textarea
+							id={msgId}
 							rows={2}
 							value={draft}
 							onChange={(e) => setDraft(e.target.value)}
@@ -236,6 +257,7 @@ export function Chats() {
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && !e.shiftKey) {
 									e.preventDefault()
+									if (e.nativeEvent.isComposing || e.keyCode === 229) return
 									if (draft.trim() && !send.isPending) {
 										send.mutate(draft.trim())
 									}
@@ -243,19 +265,13 @@ export function Chats() {
 							}}
 						/>
 						<button
-							type="button"
+							type="submit"
 							className={styles.primary}
 							disabled={send.isPending || !draft.trim()}
-							onClick={() => send.mutate(draft.trim())}
 						>
 							Enviar
 						</button>
-					</div>
-					<p>
-						<Link className={styles.link} to={`/encargo/${picked.id}`}>
-							Ver el encargo
-						</Link>
-					</p>
+					</form>
 				</div>
 			) : null}
 		</section>

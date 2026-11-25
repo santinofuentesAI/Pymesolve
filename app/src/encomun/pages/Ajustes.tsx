@@ -6,8 +6,8 @@ import { useWallet } from "../../hooks/useWallet"
 import { errorMessage } from "../../lib/errors"
 import { USDC_BALANCE_KEY } from "../../trustless/config"
 import { nombres } from "../api"
-import { cargarPlataDePrueba, monto } from "../plata"
 import { abrirFondo, leerFondo, unirse } from "../chain"
+import { cargarPlataDePrueba, monto } from "../plata"
 import styles from "../styles.module.css"
 import {
 	setMotion,

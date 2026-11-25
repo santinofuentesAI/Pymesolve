@@ -34,7 +34,11 @@ export default function EncomunApp() {
 					</div>
 					<div className={styles.headerTools}>
 						<WalletButton />
-						<button type="button" className={styles.explain} onClick={() => setIntro(true)}>
+						<button
+							type="button"
+							className={styles.explain}
+							onClick={() => setIntro(true)}
+						>
 							Cómo funciona
 						</button>
 					</div>

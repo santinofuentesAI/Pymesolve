@@ -1,14 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { type PointerEvent, useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useNotification } from "../../hooks/useNotification"
+import { errorMessage } from "../../lib/errors"
 import { api } from "../api"
 import { oficio } from "../labels"
-import { formatUsdc } from "../money"
 import { useMode } from "../mode"
+import { formatUsdc } from "../money"
 import styles from "../styles.module.css"
-import { setAppMode } from "../theme"
 import { type Molde, type User } from "../types"
-
-const SWIPE = 64
 
 function clip(text: string, n: number): string {
 	const t = text.trim()
@@ -16,20 +16,25 @@ function clip(text: string, n: number): string {
 	return `${t.slice(0, n).trimEnd()}…`
 }
 
+function uniqueBullets(bio: string, bullets: string[] = []): string[] {
+	const head = bio.trim().toLowerCase().slice(0, 24)
+	return bullets
+		.filter((b) => !head || !b.trim().toLowerCase().startsWith(head))
+		.slice(0, 3)
+}
+
 export function Dopamina() {
 	const { role, actorId } = useMode()
 	const qc = useQueryClient()
+	const nav = useNavigate()
+	const { addNotification } = useNotification()
+	const feedRef = useRef<HTMLDivElement>(null)
 	const [deck, setDeck] = useState<"pyme" | "dev" | "molde">(
 		role === "dev" ? "pyme" : "dev",
 	)
-	const [i, setI] = useState(0)
-	const [shift, setShift] = useState(0)
-	const [gone, setGone] = useState<"left" | "right" | null>(null)
-	const origin = useRef(0)
-	const shiftRef = useRef(0)
-	const draggingRef = useRef(false)
-	const busy = useRef(false)
-	const commitRef = useRef<(dir: "left" | "right") => void>(() => {})
+	const [activeIdx, setActiveIdx] = useState(0)
+	const [busyId, setBusyId] = useState<string | null>(null)
+
 	const cards = useQuery({
 		queryKey: ["cards", deck],
 		queryFn: () => api.cards(deck === "molde" ? "dev" : deck),
@@ -40,372 +45,422 @@ export function Dopamina() {
 		queryFn: () => api.moldes(false),
 		enabled: deck === "molde",
 	})
-	const list = (cards.data?.cards ?? []).filter((u) => u.id !== actorId)
-	const moldeList = moldes.data ?? []
-	const molde = deck === "molde" ? moldeList[i] : undefined
-	const nextMolde = deck === "molde" ? moldeList[i + 1] : undefined
-	const card = list[i]
-	const nextCard = list[i + 1]
+	const liked = useQuery({
+		queryKey: ["liked", actorId],
+		queryFn: api.liked,
+		enabled: role !== "admin",
+	})
 
-	function finish(dir: "left" | "right", user: User | undefined, picked?: Molde) {
-		setGone(null)
-		shiftRef.current = 0
-		setShift(0)
-		busy.current = false
-		if (dir === "right" && picked && role === "pyme") {
-			void api.joinMolde(picked.id).then(() => {
-				void qc.invalidateQueries({ queryKey: ["moldes"] })
-			})
-		}
-		if (dir === "right" && user) {
-			void api.interest(user.id, deck).then(() => {
-				void qc.invalidateQueries({ queryKey: ["cards"] })
-			})
-		}
-		setI((n) => n + 1)
-	}
-
-	function commit(dir: "left" | "right") {
-		if (busy.current) return
-		if (deck === "molde" ? !molde : !card) return
-		busy.current = true
-		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		const user = deck === "molde" ? undefined : card
-		const picked = deck === "molde" ? molde : undefined
-		if (reduce) {
-			finish(dir, user, picked)
-			return
-		}
-		setGone(dir)
-		window.setTimeout(() => finish(dir, user, picked), 280)
-	}
-
-	commitRef.current = commit
+	const likedIds = useMemo(
+		() => new Set((liked.data ?? []).map((p) => p.id)),
+		[liked.data],
+	)
+	const list = useMemo(
+		() => (cards.data?.cards ?? []).filter((u) => u.id !== actorId),
+		[cards.data?.cards, actorId],
+	)
+	const moldeList = useMemo(() => moldes.data ?? [], [moldes.data])
+	const total = deck === "molde" ? moldeList.length : list.length
 
 	useEffect(() => {
-		function onKey(e: KeyboardEvent) {
-			const target = e.target
-			if (
-				target instanceof HTMLInputElement ||
-				target instanceof HTMLTextAreaElement ||
-				target instanceof HTMLSelectElement
-			) {
-				return
-			}
-			if (e.key === "ArrowLeft") commitRef.current("left")
-			if (e.key === "ArrowRight") commitRef.current("right")
-		}
-		function onUp(e: globalThis.PointerEvent) {
-			if (!draggingRef.current) return
-			draggingRef.current = false
-			const dx = e.clientX - origin.current
-			const travel =
-				Math.abs(shiftRef.current) >= Math.abs(dx) ? shiftRef.current : dx
-			if (travel > SWIPE) commitRef.current("right")
-			else if (travel < -SWIPE) commitRef.current("left")
-			else {
-				shiftRef.current = 0
-				setShift(0)
-			}
-		}
-		window.addEventListener("keydown", onKey)
-		window.addEventListener("pointerup", onUp)
-		window.addEventListener("pointercancel", onUp)
-		return () => {
-			window.removeEventListener("keydown", onKey)
-			window.removeEventListener("pointerup", onUp)
-			window.removeEventListener("pointercancel", onUp)
-		}
-	}, [])
+		setActiveIdx(0)
+		feedRef.current?.scrollTo({ top: 0, behavior: "instant" })
+	}, [deck])
 
-	function down(e: PointerEvent<HTMLElement>) {
-		if (gone || busy.current) return
-		draggingRef.current = true
-		origin.current = e.clientX
-		e.currentTarget.setPointerCapture(e.pointerId)
+	useEffect(() => {
+		const el = feedRef.current
+		if (!el || total === 0) return
+
+		const syncIdx = (node: Element | null | undefined) => {
+			if (!node) return
+			const idx = Number(node.getAttribute("data-idx"))
+			if (Number.isFinite(idx)) setActiveIdx(idx)
+		}
+
+		if ("onscrollsnapchange" in HTMLElement.prototype) {
+			const onSnap = (ev: Event) => {
+				const target = (ev as Event & { snapTargetBlock?: Element })
+					.snapTargetBlock
+				syncIdx(target)
+			}
+			el.addEventListener("scrollsnapchange", onSnap)
+			return () => el.removeEventListener("scrollsnapchange", onSnap)
+		}
+
+		const slides = Array.from(el.querySelectorAll("[data-idx]"))
+		if (slides.length === 0) return
+		const observer = new IntersectionObserver(
+			() => {
+				const scrollTop = el.getBoundingClientRect().top + el.clientTop
+				const current = slides.reduce<Element | undefined>((best, slide) => {
+					const { bottom } = slide.getBoundingClientRect()
+					if (bottom <= scrollTop + 1) return best
+					if (!best) return slide
+					return bottom < best.getBoundingClientRect().bottom ? slide : best
+				}, undefined)
+				syncIdx(current)
+			},
+			{
+				root: el,
+				rootMargin: "-1px 0px 0px 0px",
+				threshold: [0, 0.9],
+			},
+		)
+		for (const slide of slides) observer.observe(slide)
+		return () => observer.disconnect()
+	}, [deck, total])
+
+	function scrollToSlide(idx: number) {
+		const el = feedRef.current
+		if (!el) return
+		const clamped = Math.max(0, Math.min(total - 1, idx))
+		const slide = el.querySelector<HTMLElement>(`[data-idx="${clamped}"]`)
+		if (!slide) return
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		slide.scrollIntoView({
+			block: "start",
+			behavior: reduce ? "auto" : "smooth",
+		})
+		setActiveIdx(clamped)
 	}
 
-	function move(e: PointerEvent<HTMLElement>) {
-		if (!draggingRef.current || gone) return
-		e.preventDefault()
-		const next = e.clientX - origin.current
-		shiftRef.current = next
-		setShift(next)
+	async function markLike(user: User, nextIdx: number) {
+		if (deck === "molde") return
+		setBusyId(user.id)
+		try {
+			await api.interest(user.id, deck)
+			await Promise.all([
+				qc.invalidateQueries({ queryKey: ["liked"] }),
+				qc.invalidateQueries({ queryKey: ["cards"] }),
+			])
+			addNotification(`${user.name} guardado en Gente que me sirve.`, "success")
+			if (nextIdx < total) scrollToSlide(nextIdx)
+		} catch (e) {
+			addNotification(errorMessage(e), "error")
+		} finally {
+			setBusyId(null)
+		}
 	}
 
-	const moved = shift !== 0 && !gone
-	const tilt = moved ? Math.max(-14, Math.min(14, shift / 12)) : 0
-	const yesOp = gone === "right" ? 1 : Math.max(0, Math.min(1, (shift - 18) / 50))
-	const noOp = gone === "left" ? 1 : Math.max(0, Math.min(1, (-shift - 18) / 50))
-	const hotYes = gone === "right" || yesOp > 0.2
-	const hotNo = gone === "left" || noOp > 0.2
+	async function openDm(user: User) {
+		setBusyId(user.id)
+		try {
+			if (!likedIds.has(user.id) && deck !== "molde") {
+				await api.interest(user.id, deck)
+				await qc.invalidateQueries({ queryKey: ["liked"] })
+			}
+			void nav(`/chats/gente/${user.id}`)
+		} catch (e) {
+			addNotification(errorMessage(e), "error")
+		} finally {
+			setBusyId(null)
+		}
+	}
+
+	async function joinMolde(molde: Molde) {
+		if (role !== "pyme") {
+			addNotification("Solo un comercio se suma a un molde.", "warning")
+			return
+		}
+		setBusyId(String(molde.id))
+		try {
+			await api.joinMolde(molde.id)
+			await qc.invalidateQueries({ queryKey: ["moldes"] })
+			addNotification("Te sumaste al próximo grupo de este molde.", "success")
+		} catch (e) {
+			addNotification(errorMessage(e), "error")
+		} finally {
+			setBusyId(null)
+		}
+	}
 
 	return (
-		<section className={styles.pass}>
-			<p className={styles.kicker}>
-				{deck === "molde" ? "Pasar moldes" : "Pasar gente"}
-				{(deck === "molde" ? moldeList.length : list.length) > 0
-					? ` · ${Math.min(i + 1, deck === "molde" ? moldeList.length : list.length)} de ${deck === "molde" ? moldeList.length : list.length}`
-					: ""}
-			</p>
-			<div className={styles.switch}>
-				<button
-					type="button"
-					className={deck === "pyme" ? styles.primary : undefined}
-					onClick={() => {
-						setDeck("pyme")
-						setI(0)
-						setShift(0)
-					}}
+		<section className={styles.tiktok}>
+			<div className={styles.tiktokTop}>
+				<div className={styles.cardHead}>
+					<p className={styles.kicker}>
+						Dopamina · {deck === "molde" ? "Moldes" : "Para vos"}
+					</p>
+					{total > 0 ? (
+						<span className={`${styles.badge} ${styles.badgeAccent}`}>
+							{Math.min(activeIdx + 1, total)} / {total}
+						</span>
+					) : null}
+				</div>
+				<div
+					className={styles.switch}
+					role="tablist"
+					aria-label="Tipo de tarjetas"
 				>
-					Comercios
-				</button>
-				<button
-					type="button"
-					className={deck === "dev" ? styles.primary : undefined}
-					onClick={() => {
-						setDeck("dev")
-						setI(0)
-						setShift(0)
-					}}
-				>
-					Oficios
-				</button>
-				<button
-					type="button"
-					className={deck === "molde" ? styles.primary : undefined}
-					onClick={() => {
-						setDeck("molde")
-						setI(0)
-						setShift(0)
-					}}
-				>
-					Moldes
-				</button>
-			</div>
-			{deck === "molde" ? (
-				<MoldeDeck
-					molde={molde}
-					nextMolde={nextMolde}
-					loading={moldes.isLoading}
-					gone={gone}
-					moved={moved}
-					tilt={tilt}
-					shift={shift}
-					yesOp={yesOp}
-					noOp={noOp}
-					hotYes={hotYes}
-					hotNo={hotNo}
-					onDown={down}
-					onMove={move}
-					onCommit={commit}
-				/>
-			) : cards.isLoading ? (
-				<p>Abriendo el mazo…</p>
-			) : !card ? (
-				<div className={styles.card}>
-					<p>Se acabó el mazo.</p>
 					<button
 						type="button"
-						className={styles.primary}
-						onClick={() => setAppMode("inicio")}
+						role="tab"
+						aria-selected={deck === "pyme"}
+						className={deck === "pyme" ? styles.primary : undefined}
+						onClick={() => setDeck("pyme")}
 					>
-						Volver a Inicio
+						Comercios
 					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={deck === "dev"}
+						className={deck === "dev" ? styles.primary : undefined}
+						onClick={() => setDeck("dev")}
+					>
+						Oficios
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={deck === "molde"}
+						className={deck === "molde" ? styles.primary : undefined}
+						onClick={() => setDeck("molde")}
+					>
+						Moldes
+					</button>
+				</div>
+			</div>
+
+			{deck === "molde" ? (
+				moldes.isLoading ? (
+					<p className={styles.empty}>Abriendo moldes…</p>
+				) : moldeList.length === 0 ? (
+					<div className={styles.card}>
+						<h2>Todavía no hay moldes listos.</h2>
+						<p className={styles.lede}>
+							Cuando un oficio entrega una carta del lunes, queda acá para el
+							próximo grupo.
+						</p>
+					</div>
+				) : (
+					<div
+						ref={feedRef}
+						className={styles.tiktokFeed}
+						tabIndex={0}
+						role="region"
+						aria-label="Feed vertical de moldes"
+						onKeyDown={(e) => {
+							if (e.key === "ArrowDown") {
+								e.preventDefault()
+								scrollToSlide(activeIdx + 1)
+							}
+							if (e.key === "ArrowUp") {
+								e.preventDefault()
+								scrollToSlide(activeIdx - 1)
+							}
+						}}
+					>
+						{moldeList.map((molde, idx) => {
+							const ahorro = Math.max(molde.soloUsdc - molde.shareUsdc, 0)
+							return (
+								<article
+									key={molde.id}
+									data-idx={idx}
+									className={styles.tiktokSlide}
+								>
+									<div className={styles.tiktokCard}>
+										<div className={styles.tiktokContent}>
+											<div className={styles.cardHead}>
+												<span className={styles.badge}>
+													Molde · {molde.devName}
+												</span>
+												<span
+													className={`${styles.badge} ${styles.badgeAccent}`}
+												>
+													{formatUsdc(molde.shareUsdc)} USDC
+												</span>
+											</div>
+											<h2>{molde.title}</h2>
+											<p className={styles.tiktokBio}>
+												{clip(molde.letter, 220)}
+											</p>
+											<div className={styles.split}>
+												<div className={styles.splitMain}>
+													<span>Tu parte</span>
+													<strong>{formatUsdc(molde.shareUsdc)} USDC</strong>
+												</div>
+												<div className={styles.splitSide}>
+													<span>Solo saldría</span>
+													<strong>{formatUsdc(molde.soloUsdc)} USDC</strong>
+													<em>
+														{molde.waiting} en cola · ahorrás{" "}
+														{formatUsdc(ahorro)}
+													</em>
+												</div>
+											</div>
+											<p className={styles.meta}>
+												Deslizá hacia arriba para ver el siguiente molde.
+											</p>
+										</div>
+
+										<aside className={styles.tiktokRail} aria-label="Acciones">
+											<button
+												type="button"
+												className={`${styles.tiktokBtn} ${molde.joined ? styles.tiktokBtnOn : ""}`}
+												disabled={busyId === String(molde.id) || molde.joined}
+												onClick={() => void joinMolde(molde)}
+											>
+												{molde.joined ? "Sumado" : "Me sumo"}
+											</button>
+											<Link
+												to={`/perfil/${molde.devId}`}
+												className={styles.tiktokBtn}
+											>
+												Oficio
+											</Link>
+											<div className={styles.tiktokStepper}>
+												<button
+													type="button"
+													className={styles.tiktokStep}
+													disabled={idx === 0}
+													aria-label="Tarjeta anterior"
+													onClick={() => scrollToSlide(idx - 1)}
+												>
+													↑
+												</button>
+												<button
+													type="button"
+													className={styles.tiktokStep}
+													disabled={idx >= total - 1}
+													aria-label="Siguiente tarjeta"
+													onClick={() => scrollToSlide(idx + 1)}
+												>
+													↓
+												</button>
+											</div>
+										</aside>
+									</div>
+								</article>
+							)
+						})}
+					</div>
+				)
+			) : cards.isLoading ? (
+				<p className={styles.empty}>Abriendo el feed…</p>
+			) : list.length === 0 ? (
+				<div className={styles.card}>
+					<h2>No hay tarjetas en esta lista.</h2>
+					<p className={styles.lede}>
+						Probá cambiando entre Comercios, Oficios o Moldes arriba.
+					</p>
 				</div>
 			) : (
-				<div className={styles.stage}>
-					{gone ? (
-						<div
-							className={`${styles.flash} ${gone === "right" ? styles.flashYes : styles.flashNo}`}
-							aria-hidden
-						>
-							{gone === "right" ? "Me sirve" : "Ahora no"}
-						</div>
-					) : null}
-					{nextCard ? (
-						<article className={styles.deckBack} aria-hidden>
-							<p className={styles.kicker}>
-								{nextCard.neighborhood} · {oficio(nextCard.trade)}
-							</p>
-							<h2>{nextCard.name}</h2>
-						</article>
-					) : null}
-					<article
-						className={`${styles.deck} ${gone === "left" ? styles.deckLeft : ""} ${gone === "right" ? styles.deckRight : ""} ${hotYes ? styles.deckYes : ""} ${hotNo ? styles.deckNo : ""}`}
-						style={
-							moved
-								? { transform: `translateX(${shift}px) rotate(${tilt}deg)` }
-								: gone
-									? undefined
-									: {
-											transform: "translateX(0) rotate(0deg)",
-											transition: "transform 120ms linear",
-										}
+				<div
+					ref={feedRef}
+					className={styles.tiktokFeed}
+					tabIndex={0}
+					role="region"
+					aria-label="Feed vertical de personas y comercios"
+					onKeyDown={(e) => {
+						if (e.key === "ArrowDown") {
+							e.preventDefault()
+							scrollToSlide(activeIdx + 1)
 						}
-						onPointerDown={down}
-						onPointerMove={move}
-					>
-						<span
-							className={`${styles.stamp} ${styles.stampYes}`}
-							style={{ opacity: yesOp }}
-						>
-							Me sirve
-						</span>
-						<span
-							className={`${styles.stamp} ${styles.stampNo}`}
-							style={{ opacity: noOp }}
-						>
-							Ahora no
-						</span>
-						<div className={styles.deckBody}>
-							<p className={styles.kicker}>
-								{card.neighborhood} · {oficio(card.trade)}
-								{card.kind === "dev" && !card.verified ? " · en revisión" : ""}
-							</p>
-							<h2>{card.name}</h2>
-							<p className={styles.deckBio}>
-								{clip(card.bio || "Todavía no se presentó.", 160)}
-							</p>
-							{card.pedido ? (
-								<p className={styles.deckPedido}>
-									<strong>{card.pedido.title}</strong>
-								</p>
-							) : null}
-							{(card.bullets ?? []).length > 0 ? (
-								<ul className={styles.deckHits}>
-									{(card.bullets ?? []).slice(0, 2).map((b) => (
-										<li key={b}>{clip(b, 90)}</li>
-									))}
-								</ul>
-							) : null}
-						</div>
-						<div
-							className={styles.deckActions}
-							onPointerDown={(e) => e.stopPropagation()}
-						>
-							<button type="button" onClick={() => commit("left")}>
-								Ahora no
-							</button>
-							<button
-								type="button"
-								className={styles.primary}
-								onClick={() => commit("right")}
+						if (e.key === "ArrowUp") {
+							e.preventDefault()
+							scrollToSlide(activeIdx - 1)
+						}
+					}}
+				>
+					{list.map((card, idx) => {
+						const saved = likedIds.has(card.id)
+						const bullets = uniqueBullets(card.bio, card.bullets)
+						return (
+							<article
+								key={card.id}
+								data-idx={idx}
+								className={styles.tiktokSlide}
 							>
-								Me sirve
-							</button>
-						</div>
-					</article>
+								<div className={styles.tiktokCard}>
+									<div className={styles.tiktokContent}>
+										<div className={styles.cardHead}>
+											<span className={styles.badge}>
+												{card.neighborhood} · {oficio(card.trade)}
+											</span>
+											{card.kind === "dev" ? (
+												<span
+													className={`${styles.badge} ${card.verified ? styles.badgeOk : styles.badgeWarn}`}
+												>
+													{card.verified ? "Verificado" : "En revisión"}
+												</span>
+											) : (
+												<span className={styles.badge}>Comercio</span>
+											)}
+										</div>
+										<h2>{card.name}</h2>
+										<p className={styles.tiktokBio}>
+											{clip(card.bio || "Todavía no se presentó.", 200)}
+										</p>
+										{card.pedido ? (
+											<div className={styles.deckPedido}>
+												<p className={styles.kicker}>Qué pide</p>
+												<strong>{card.pedido.title}</strong>
+											</div>
+										) : null}
+										{bullets.length > 0 ? (
+											<ul className={styles.deckHits}>
+												{bullets.map((b) => (
+													<li key={b}>{clip(b, 100)}</li>
+												))}
+											</ul>
+										) : null}
+										<p className={styles.meta}>
+											Deslizá hacia arriba para seguir viendo · {idx + 1} de{" "}
+											{total}
+										</p>
+									</div>
+
+									<aside className={styles.tiktokRail} aria-label="Acciones">
+										<button
+											type="button"
+											className={`${styles.tiktokBtn} ${saved ? styles.tiktokBtnOn : ""}`}
+											disabled={busyId === card.id}
+											onClick={() => void markLike(card, idx + 1)}
+										>
+											{saved ? "Guardado" : "Me sirve"}
+										</button>
+										<Link
+											to={`/perfil/${card.id}`}
+											className={styles.tiktokBtn}
+										>
+											Perfil
+										</Link>
+										<button
+											type="button"
+											className={styles.tiktokBtn}
+											disabled={busyId === card.id}
+											onClick={() => void openDm(card)}
+										>
+											Chat
+										</button>
+										<div className={styles.tiktokStepper}>
+											<button
+												type="button"
+												className={styles.tiktokStep}
+												disabled={idx === 0}
+												aria-label="Tarjeta anterior"
+												onClick={() => scrollToSlide(idx - 1)}
+											>
+												↑
+											</button>
+											<button
+												type="button"
+												className={styles.tiktokStep}
+												disabled={idx >= total - 1}
+												aria-label="Siguiente tarjeta"
+												onClick={() => scrollToSlide(idx + 1)}
+											>
+												↓
+											</button>
+										</div>
+									</aside>
+								</div>
+							</article>
+						)
+					})}
 				</div>
 			)}
-			<p className={styles.lede}>
-				Derecha verde: te sirve. Izquierda rojo: se va.{" "}
-				<button
-					type="button"
-					className={styles.linkish}
-					onClick={() => setAppMode("inicio")}
-				>
-					Saltar
-				</button>
-			</p>
 		</section>
-	)
-}
-
-function MoldeDeck({
-	molde,
-	nextMolde,
-	loading,
-	gone,
-	moved,
-	tilt,
-	shift,
-	yesOp,
-	noOp,
-	hotYes,
-	hotNo,
-	onDown,
-	onMove,
-	onCommit,
-}: {
-	molde: Molde | undefined
-	nextMolde: Molde | undefined
-	loading: boolean
-	gone: "left" | "right" | null
-	moved: boolean
-	tilt: number
-	shift: number
-	yesOp: number
-	noOp: number
-	hotYes: boolean
-	hotNo: boolean
-	onDown: (e: PointerEvent<HTMLElement>) => void
-	onMove: (e: PointerEvent<HTMLElement>) => void
-	onCommit: (dir: "left" | "right") => void
-}) {
-	if (loading) return <p>Abriendo el mazo…</p>
-	if (!molde) {
-		return (
-			<div className={styles.card}>
-				<p>Se acabó el mazo.</p>
-				<button
-					type="button"
-					className={styles.primary}
-					onClick={() => setAppMode("inicio")}
-				>
-					Volver a Inicio
-				</button>
-			</div>
-		)
-	}
-	return (
-		<div className={styles.stage}>
-			{nextMolde ? (
-				<article className={styles.deckBack} aria-hidden>
-					<p className={styles.kicker}>Molde</p>
-					<h2>{nextMolde.title}</h2>
-				</article>
-			) : null}
-			<article
-				className={`${styles.deck} ${gone === "left" ? styles.deckLeft : ""} ${gone === "right" ? styles.deckRight : ""} ${hotYes ? styles.deckYes : ""} ${hotNo ? styles.deckNo : ""}`}
-				style={
-					moved
-						? { transform: `translateX(${shift}px) rotate(${tilt}deg)` }
-						: gone
-							? undefined
-							: {
-									transform: "translateX(0) rotate(0deg)",
-									transition: "transform 120ms linear",
-								}
-				}
-				onPointerDown={onDown}
-				onPointerMove={onMove}
-			>
-				<span className={`${styles.stamp} ${styles.stampYes}`} style={{ opacity: yesOp }}>
-					Me sumo
-				</span>
-				<span className={`${styles.stamp} ${styles.stampNo}`} style={{ opacity: noOp }}>
-					Ahora no
-				</span>
-				<div className={styles.deckBody}>
-					<p className={styles.kicker}>
-						Molde · {molde.devName} · {formatUsdc(molde.shareUsdc)} USDC
-					</p>
-					<h2>{molde.title}</h2>
-					<p className={styles.deckBio}>{clip(molde.letter, 160)}</p>
-					<p className={styles.deckPedido}>
-						{molde.waiting} en el próximo grupo. Solo saldría {formatUsdc(molde.soloUsdc)}.
-					</p>
-				</div>
-				<div className={styles.deckActions} onPointerDown={(e) => e.stopPropagation()}>
-					<button type="button" onClick={() => onCommit("left")}>
-						Ahora no
-					</button>
-					<button type="button" className={styles.primary} onClick={() => onCommit("right")}>
-						Me sumo
-					</button>
-				</div>
-			</article>
-		</div>
 	)
 }

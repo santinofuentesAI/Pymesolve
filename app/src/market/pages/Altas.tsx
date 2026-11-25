@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "../api"
+import { oficio } from "../labels"
 import { useMode } from "../mode"
 import styles from "../styles.module.css"
 
@@ -9,27 +10,40 @@ export function Altas() {
 	const altas = useQuery({ queryKey: ["altas"], queryFn: api.altas })
 
 	if (role !== "admin") {
-		return <p>Solo la mesa mira las altas.</p>
+		return <p className={styles.empty}>Solo la mesa mira las altas.</p>
 	}
 
 	return (
 		<section>
-			<p className={styles.kicker}>Altas</p>
-			<h1 className={styles.display}>Enlaces para mirar con calma.</h1>
-			<p className={styles.lede}>
-				Una persona real revisa GitHub, Drive, LinkedIn o Fiverr. Tarda días.
-			</p>
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>Altas</p>
+				<h1 className={styles.display}>Enlaces para mirar con calma.</h1>
+				<p className={styles.lede}>
+					Una persona real revisa GitHub, Drive, LinkedIn o Fiverr antes de
+					habilitar a un oficio para tomar encargos.
+				</p>
+			</div>
+
 			{(altas.data ?? []).length === 0 && (
-				<p className={styles.empty}>No hay nadie en revisión.</p>
+				<p className={styles.empty}>No hay nadie esperando revisión.</p>
 			)}
+
 			<div className={styles.list}>
 				{(altas.data ?? []).map((p) => (
-					<div key={p.id} className={styles.card}>
+					<article key={p.id} className={styles.card}>
+						<div className={styles.cardHead}>
+							<strong>{p.name}</strong>
+							<span className={styles.badge}>
+								{oficio(p.trade)} · {p.kind}
+							</span>
+						</div>
 						<p>
-							<strong>{p.name}</strong> · {p.trade} · {p.kind}
-						</p>
-						<p>
-							<a href={p.url} target="_blank" rel="noreferrer">
+							<a
+								className={styles.link}
+								href={p.url}
+								target="_blank"
+								rel="noreferrer"
+							>
 								{p.url}
 							</a>
 						</p>
@@ -38,9 +52,9 @@ export function Altas() {
 								type="button"
 								className={styles.primary}
 								onClick={() =>
-									void api.reviewProof(p.id, "aprobado").then(() =>
-										qc.invalidateQueries({ queryKey: ["altas"] }),
-									)
+									void api
+										.reviewProof(p.id, "aprobado")
+										.then(() => qc.invalidateQueries({ queryKey: ["altas"] }))
 								}
 							>
 								Es real
@@ -48,15 +62,15 @@ export function Altas() {
 							<button
 								type="button"
 								onClick={() =>
-									void api.reviewProof(p.id, "rechazado").then(() =>
-										qc.invalidateQueries({ queryKey: ["altas"] }),
-									)
+									void api
+										.reviewProof(p.id, "rechazado")
+										.then(() => qc.invalidateQueries({ queryKey: ["altas"] }))
 								}
 							>
 								Devolver
 							</button>
 						</div>
-					</div>
+					</article>
 				))}
 			</div>
 		</section>

@@ -102,8 +102,12 @@ fn pedir_aparta_y_vi_suelta_el_usdc() {
 fn no_confirma_quien_pidio_ni_la_tesorera() {
     let w = world();
     w.client.poner(&w.luis, &Jar::Sacos, &(15 * ONE));
-    let id = w.client
-        .pedir(&w.jorge, &Jar::Sacos, &(8 * ONE), &text(&w.env, "Sacos de yute"));
+    let id = w.client.pedir(
+        &w.jorge,
+        &Jar::Sacos,
+        &(8 * ONE),
+        &text(&w.env, "Sacos de yute"),
+    );
     assert_eq!(w.client.try_vi(&w.jorge, &id), Err(Ok(Error::Unauthorized)));
     assert_eq!(
         w.client.try_vi(&w.tesorera, &id),

@@ -1,6 +1,6 @@
 import { pools } from "@stellar-scaffold/app-lib/clients"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useCavosState } from "../../cavos/context"
 import { useWallet } from "../../hooks/useWallet"
@@ -11,26 +11,29 @@ import { OFICIO_OPCIONES, RUBRO_OPCIONES } from "../labels"
 import { resetSession, setMode, useMode } from "../mode"
 import { cargarPlataDePrueba, monto } from "../plata"
 import styles from "../styles.module.css"
-import { setAppMode, setTheme, usePrefs, type ThemeName } from "../theme"
+import {
+	openIntro,
+	setAppMode,
+	setTheme,
+	usePrefs,
+	type ThemeName,
+} from "../theme"
 import { type Role } from "../types"
 
-const THEMES: { id: ThemeName; label: string; hint: string; swatch: string }[] = [
+const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
 	{
 		id: "papel",
 		label: "Papel claro",
-		hint: "Fondo claro",
 		swatch: styles.swatchPapel ?? "",
 	},
 	{
 		id: "campo",
 		label: "Verde campo",
-		hint: "Verde",
 		swatch: styles.swatchCampo ?? "",
 	},
 	{
 		id: "noche",
 		label: "Noche",
-		hint: "Fondo oscuro",
 		swatch: styles.swatchNoche ?? "",
 	},
 ]
@@ -48,7 +51,9 @@ export function Ajustes() {
 	const me =
 		role === "admin"
 			? undefined
-			: [...(pymes.data ?? []), ...(devs.data ?? [])].find((u) => u.id === actorId)
+			: [...(pymes.data ?? []), ...(devs.data ?? [])].find(
+					(u) => u.id === actorId,
+				)
 	const [name, setName] = useState(me?.name ?? "")
 	const [place, setPlace] = useState(me?.neighborhood ?? "")
 	const [trade, setTrade] = useState(me?.trade ?? "")
@@ -60,6 +65,15 @@ export function Ajustes() {
 	const [busy, setBusy] = useState("")
 	const [note, setNote] = useState("")
 	const [sureReset, setSureReset] = useState(false)
+
+	const nameId = useId()
+	const placeId = useId()
+	const tradeId = useId()
+	const bioId = useId()
+	const driveId = useId()
+	const socialId = useId()
+	const githubId = useId()
+	const linkedinId = useId()
 
 	useEffect(() => {
 		if (!me) return
@@ -91,40 +105,57 @@ export function Ajustes() {
 
 	return (
 		<section className={styles.settings}>
-			<p className={styles.kicker}>Ajustes</p>
-			<h1 className={styles.display}>
-				{role === "admin"
-					? "La mesa y el color."
-					: role === "dev"
-						? "Tu oficio y el color."
-						: "Tu comercio y el color."}
-			</h1>
-			{note ? <p className={styles.note}>{note}</p> : null}
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>Ajustes</p>
+				<h1 className={styles.display}>
+					{role === "admin"
+						? "La mesa y el color."
+						: role === "dev"
+							? "Tu oficio y el color."
+							: "Tu comercio y el color."}
+				</h1>
+			</div>
 
-			<h2>Entrar</h2>
-			{address ? (
-				<p>Listo{cavos?.email ? `, ${cavos.email}` : ""}.</p>
-			) : (
-				<>
-					<p className={styles.lede}>
-						Correo o Google te arma la cuenta. No hace falta una wallet.
-					</p>
-					{cavos ? (
-						<button
-							type="button"
-							className={styles.primary}
-							onClick={() => cavos.signIn()}
-						>
-							Entrar
-						</button>
-					) : (
-						<p>
-							El ingreso con correo o Google se activa con el App ID de
-							Cavos. Mientras, usá una wallet de Stellar arriba.
+			{note ? (
+				<p className={styles.note} role="status">
+					{note}
+				</p>
+			) : null}
+
+			<div className={styles.settingsCard}>
+				<h2>Cuenta</h2>
+				{address ? (
+					<div className={styles.cardHead}>
+						<span className={`${styles.badge} ${styles.badgeOk}`}>
+							Conectada
+						</span>
+						<span className={styles.meta}>
+							{cavos?.email ?? `${address.slice(0, 6)}…${address.slice(-4)}`}
+						</span>
+					</div>
+				) : (
+					<>
+						<p className={styles.lede}>
+							Correo o Google te arma la cuenta. No hace falta instalar una
+							wallet.
 						</p>
-					)}
-				</>
-			)}
+						{cavos ? (
+							<button
+								type="button"
+								className={styles.primary}
+								onClick={() => cavos.signIn()}
+							>
+								Entrar con correo o Google
+							</button>
+						) : (
+							<p className={styles.meta}>
+								El ingreso con correo o Google se activa con el App ID de Cavos.
+								Mientras, usá una wallet de Stellar arriba.
+							</p>
+						)}
+					</>
+				)}
+			</div>
 
 			{role === "admin" && (
 				<div className={styles.list}>
@@ -135,6 +166,7 @@ export function Ajustes() {
 								<strong>Mirar enlaces de oficios</strong>
 							</p>
 						</div>
+						<span className={styles.badge}>Abrir</span>
 					</Link>
 					<Link className={styles.listRow} to="/asistente">
 						<div>
@@ -143,12 +175,34 @@ export function Ajustes() {
 								<strong>Solo si un comercio te llamó</strong>
 							</p>
 						</div>
+						<span className={styles.badge}>Abrir</span>
 					</Link>
 				</div>
 			)}
 
 			{role !== "admin" ? (
-				<>
+				<form
+					className={styles.settingsCard}
+					onSubmit={(e) => {
+						e.preventDefault()
+						if (busy !== "" || name.trim().length < 2) return
+						void act("Presentación guardada", async () => {
+							await api.saveProfile({
+								id: actorId,
+								kind: role === "dev" ? "dev" : "pyme",
+								name: name.trim(),
+								trade: trade.trim(),
+								bio: bio.trim(),
+								neighborhood: place.trim(),
+								github: github.trim() || undefined,
+								drive: drive.trim() || undefined,
+								social: social.trim() || undefined,
+								linkedin: linkedin.trim() || undefined,
+							})
+							await qc.invalidateQueries()
+						})
+					}}
+				>
 					<h2>{role === "dev" ? "Cómo te presentás" : "Tu comercio"}</h2>
 					<p className={styles.lede}>
 						{role === "dev"
@@ -156,17 +210,30 @@ export function Ajustes() {
 							: "El oficio lee esto para saber qué es el local, no solo el pedido."}
 					</p>
 					<div className={styles.form}>
-						<label>
-							Nombre
-							<input value={name} onChange={(e) => setName(e.target.value)} />
-						</label>
-						<label>
-							Barrio
-							<input value={place} onChange={(e) => setPlace(e.target.value)} />
-						</label>
-						<label>
-							{role === "dev" ? "Oficio" : "Rubro"}
+						<div className={styles.field}>
+							<label htmlFor={nameId}>Nombre</label>
+							<input
+								id={nameId}
+								autoComplete="name"
+								value={name}
+								onChange={(e) => setName(e.target.value)}
+								required
+							/>
+						</div>
+						<div className={styles.field}>
+							<label htmlFor={placeId}>Barrio o cantón</label>
+							<input
+								id={placeId}
+								value={place}
+								onChange={(e) => setPlace(e.target.value)}
+							/>
+						</div>
+						<div className={styles.field}>
+							<label htmlFor={tradeId}>
+								{role === "dev" ? "Oficio" : "Rubro"}
+							</label>
 							<select
+								id={tradeId}
 								value={trade}
 								onChange={(e) => setTrade(e.target.value)}
 							>
@@ -184,10 +251,13 @@ export function Ajustes() {
 									),
 								)}
 							</select>
-						</label>
-						<label>
-							{role === "dev" ? "Qué hacés" : "Qué es este comercio"}
+						</div>
+						<div className={styles.field}>
+							<label htmlFor={bioId}>
+								{role === "dev" ? "Qué hacés" : "Qué es este comercio"}
+							</label>
 							<textarea
+								id={bioId}
 								value={bio}
 								onChange={(e) => setBio(e.target.value)}
 								maxLength={420}
@@ -197,68 +267,68 @@ export function Ajustes() {
 										: "Qué venden, a qué hora y qué les falta."
 								}
 							/>
-						</label>
+						</div>
 						{role === "dev" && (
 							<>
-								<label>
-									Drive o videos del trabajo
+								<div className={styles.field}>
+									<label htmlFor={driveId}>Drive o videos del trabajo</label>
 									<input
+										id={driveId}
+										type="url"
 										value={drive}
 										onChange={(e) => setDrive(e.target.value)}
 										placeholder="https://…"
+										autoCorrect="off"
+										spellCheck={false}
 									/>
-								</label>
-								<label>
-									Página o WhatsApp
+								</div>
+								<div className={styles.field}>
+									<label htmlFor={socialId}>Página o WhatsApp</label>
 									<input
+										id={socialId}
+										type="url"
 										value={social}
 										onChange={(e) => setSocial(e.target.value)}
 										placeholder="https://…"
+										autoCorrect="off"
+										spellCheck={false}
 									/>
-								</label>
-								<label>
-									GitHub
+								</div>
+								<div className={styles.field}>
+									<label htmlFor={githubId}>GitHub</label>
 									<input
+										id={githubId}
 										value={github}
 										onChange={(e) => setGithub(e.target.value)}
 										placeholder="usuario"
+										autoCorrect="off"
+										autoCapitalize="none"
+										spellCheck={false}
 									/>
-								</label>
-								<label>
-									LinkedIn o Fiverr
+								</div>
+								<div className={styles.field}>
+									<label htmlFor={linkedinId}>LinkedIn o Fiverr</label>
 									<input
+										id={linkedinId}
+										type="url"
 										value={linkedin}
 										onChange={(e) => setLinkedin(e.target.value)}
 										placeholder="https://…"
+										autoCorrect="off"
+										spellCheck={false}
 									/>
-								</label>
+								</div>
 							</>
 						)}
 						<button
-							type="button"
+							type="submit"
+							className={styles.primary}
 							disabled={busy !== "" || name.trim().length < 2}
-							onClick={() =>
-								void act("Presentación guardada", async () => {
-									await api.saveProfile({
-										id: actorId,
-										kind: role === "dev" ? "dev" : "pyme",
-										name: name.trim(),
-										trade: trade.trim(),
-										bio: bio.trim(),
-										neighborhood: place.trim(),
-										github: github.trim() || undefined,
-										drive: drive.trim() || undefined,
-										social: social.trim() || undefined,
-										linkedin: linkedin.trim() || undefined,
-									})
-									await qc.invalidateQueries()
-								})
-							}
 						>
-							Guardar
+							Guardar perfil
 						</button>
 					</div>
-				</>
+				</form>
 			) : (
 				<p className={styles.note}>
 					La mesa no publica ni toma encargos. No hace falta portafolio.
@@ -266,81 +336,102 @@ export function Ajustes() {
 			)}
 
 			{role !== "admin" ? (
-				<>
+				<div className={styles.settingsCard}>
 					<h2>Plata de prueba</h2>
 					{usdc > 0 ? (
-						<p>Listo. {usdc} USDC de prueba.</p>
+						<div className={styles.cardHead}>
+							<span className={`${styles.badge} ${styles.badgeOk}`}>
+								Lista para usar
+							</span>
+							<strong>{usdc} USDC de prueba</strong>
+						</div>
 					) : (
-						<button
-							type="button"
-							className={styles.primary}
-							disabled={!address || busy !== ""}
-							onClick={() =>
-								void act("Plata de prueba lista", async () => {
-									if (!address) return
-									await cargarPlataDePrueba(
-										address,
-										signTransaction,
-										balances,
-										setNote,
-									)
-									await updateBalances()
-								})
-							}
-						>
-							Cargar plata de prueba
-						</button>
+						<>
+							<p className={styles.lede}>
+								Pide XLM de prueba para comisiones, abre la trustline de USDC y
+								carga dólares de prueba en testnet.
+							</p>
+							<button
+								type="button"
+								className={styles.primary}
+								disabled={!address || busy !== ""}
+								onClick={() =>
+									void act("Plata de prueba lista", async () => {
+										if (!address) return
+										await cargarPlataDePrueba(
+											address,
+											signTransaction,
+											balances,
+											setNote,
+										)
+										await updateBalances()
+									})
+								}
+							>
+								Cargar plata de prueba
+							</button>
+						</>
 					)}
-				</>
+				</div>
 			) : null}
 
-			<h2>Tema</h2>
-			<div className={styles.chips}>
-				{THEMES.map((t) => (
-					<button
-						key={t.id}
-						type="button"
-						className={theme === t.id ? styles.primary : undefined}
-						onClick={() => setTheme(t.id)}
-					>
-						<span className={`${styles.swatch} ${t.swatch}`} />
-						{t.label}
-					</button>
-				))}
+			<div className={styles.settingsCard}>
+				<h2>Tema</h2>
+				<div className={styles.switch}>
+					{THEMES.map((t) => (
+						<button
+							key={t.id}
+							type="button"
+							className={theme === t.id ? styles.primary : undefined}
+							onClick={() => setTheme(t.id)}
+						>
+							<span className={`${styles.swatch} ${t.swatch}`} />
+							{t.label}
+						</button>
+					))}
+				</div>
+				<button type="button" onClick={openIntro}>
+					Ver cómo funciona otra vez
+				</button>
 			</div>
 
-			<h2>Datos de prueba</h2>
-			<p className={styles.lede}>
-				Esta app es de prueba. Sembrar de nuevo borra encargos, chats y
-				presentaciones de esta máquina y vuelve a poner los comercios y oficios
-				de ejemplo.
-			</p>
-			<button
-				type="button"
-				disabled={busy !== ""}
-				onClick={() => {
-					if (!sureReset) {
-						setSureReset(true)
-						setNote("Confirmá: se borra todo lo de esta máquina.")
-						return
-					}
-					void act("Datos de prueba listos", async () => {
-						await api.reset()
-						resetSession()
-						setAppMode("inicio")
-						setSureReset(false)
-						await qc.invalidateQueries()
-						nav("/")
-					})
-				}}
-			>
-				{sureReset ? "Sí, borrar y sembrar de nuevo" : "Volver a sembrar todo"}
-			</button>
+			<div className={styles.settingsCard}>
+				<h2>Datos de prueba</h2>
+				<p className={styles.lede}>
+					Sembrar de nuevo borra encargos, chats y presentaciones de esta
+					máquina y vuelve a poner los comercios y oficios de ejemplo.
+				</p>
+				<button
+					type="button"
+					disabled={busy !== ""}
+					onClick={() => {
+						if (!sureReset) {
+							setSureReset(true)
+							setNote(
+								"Confirmá tocando el botón otra vez: se borra todo lo local.",
+							)
+							return
+						}
+						void act("Datos de prueba listos", async () => {
+							await api.reset()
+							resetSession()
+							setAppMode("inicio")
+							setSureReset(false)
+							await qc.invalidateQueries()
+							void nav("/")
+						})
+					}}
+				>
+					{sureReset
+						? "Sí, borrar y sembrar de nuevo"
+						: "Volver a sembrar todo"}
+				</button>
+			</div>
 
 			<details className={styles.details}>
 				<summary>Probar como otra persona</summary>
 				<p className={styles.lede}>
-					Solo para esta máquina. Pyme publica, usuario toma, mesa mira.
+					Solo para esta máquina. Pyme publica, oficio toma, mesa mira.
 				</p>
 				<div className={styles.chips}>
 					{(
@@ -395,9 +486,9 @@ export function Ajustes() {
 				<summary>Cómo está hecha</summary>
 				<p>
 					Hecha con Scaffold Stellar. El estado del encargo vive en el contrato
-					de la red de prueba. El USDC espera en un retén de Trustless Work.
-					Se entra con correo o Google (Cavos). El modelo Gemma 4 E2B corre en
-					esta máquina
+					de la red de prueba. El USDC espera en un retén de Trustless Work. Se
+					entra con correo o Google (Cavos). El modelo Gemma 4 E2B corre en esta
+					máquina
 					{gemma.data?.ok ? ` (${gemma.data.model})` : " si está instalado"}.
 				</p>
 				{contractId ? (

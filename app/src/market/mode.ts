@@ -60,10 +60,16 @@ export function setMode(next: Partial<Mode>) {
 	if (next.role) localStorage.setItem(ROLE_KEY, next.role)
 	if (next.actorId) localStorage.setItem(ACTOR_KEY, next.actorId)
 	if (next.role === "admin") localStorage.setItem(ACTOR_KEY, "admin-mesa")
-	if (next.role === "dev" && (next.actorId == null || cur.actorId.startsWith("pyme-"))) {
+	if (
+		next.role === "dev" &&
+		(next.actorId == null || cur.actorId.startsWith("pyme-"))
+	) {
 		localStorage.setItem(ACTOR_KEY, "dev-karla")
 	}
-	if (next.role === "pyme" && (next.actorId == null || cur.actorId.startsWith("dev-"))) {
+	if (
+		next.role === "pyme" &&
+		(next.actorId == null || cur.actorId.startsWith("dev-"))
+	) {
 		localStorage.setItem(ACTOR_KEY, "pyme-soda")
 	}
 	emit()

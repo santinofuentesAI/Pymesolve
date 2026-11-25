@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { errorMessage } from "../../lib/errors"
 import { api } from "../api"
@@ -30,6 +30,7 @@ export function GenteChat() {
 	const [draft, setDraft] = useState("")
 	const [note, setNote] = useState("")
 	const bottom = useRef<HTMLDivElement>(null)
+	const msgId = useId()
 	const person = useQuery({
 		queryKey: ["user", id],
 		queryFn: () => api.user(id!),
@@ -71,9 +72,14 @@ export function GenteChat() {
 
 	return (
 		<section className={styles.chatPage}>
-			<p className={styles.kicker}>Gente que me sirve</p>
-			<h1 className={styles.display}>{person.data?.name ?? "Chat"}</h1>
-			{person.data ? <p className={styles.lede}>{person.data.bio}</p> : null}
+			<Link to="/encargos" className={styles.backLink}>
+				← Encargos
+			</Link>
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>Gente que me sirve</p>
+				<h1 className={styles.display}>{person.data?.name ?? "Chat"}</h1>
+				{person.data ? <p className={styles.lede}>{person.data.bio}</p> : null}
+			</div>
 			{note ? <p className={styles.note}>{note}</p> : null}
 			<div className={styles.chat}>
 				{(chat.data ?? []).length === 0 && thread !== null ? (
@@ -96,8 +102,20 @@ export function GenteChat() {
 				))}
 				<div ref={bottom} />
 			</div>
-			<div className={styles.composer}>
+			<form
+				className={styles.composer}
+				onSubmit={(e) => {
+					e.preventDefault()
+					if (draft.trim() && thread !== null && !send.isPending) {
+						send.mutate(draft.trim())
+					}
+				}}
+			>
+				<label htmlFor={msgId} className={styles.visuallyHidden}>
+					Mensaje directo
+				</label>
 				<textarea
+					id={msgId}
 					rows={2}
 					value={draft}
 					onChange={(e) => setDraft(e.target.value)}
@@ -106,6 +124,7 @@ export function GenteChat() {
 					onKeyDown={(e) => {
 						if (e.key === "Enter" && !e.shiftKey) {
 							e.preventDefault()
+							if (e.nativeEvent.isComposing || e.keyCode === 229) return
 							if (draft.trim() && thread !== null && !send.isPending) {
 								send.mutate(draft.trim())
 							}
@@ -113,19 +132,16 @@ export function GenteChat() {
 					}}
 				/>
 				<button
-					type="button"
+					type="submit"
 					className={styles.primary}
 					disabled={send.isPending || thread === null || !draft.trim()}
-					onClick={() => send.mutate(draft.trim())}
 				>
 					Enviar
 				</button>
-			</div>
-			<p>
-				<Link className={styles.link} to={`/perfil/${id}`}>
-					Ver perfil
-				</Link>
-			</p>
+			</form>
+			<Link className={styles.link} to={`/perfil/${target}`}>
+				Ver perfil de {person.data?.name ?? "esta persona"}
+			</Link>
 		</section>
 	)
 }

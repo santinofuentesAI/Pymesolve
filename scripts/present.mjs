@@ -68,7 +68,8 @@ async function waitFor(label, urls, ok) {
 		await sleep(400)
 	}
 	console.error(`${label} no llegó a tiempo.`)
-	for (const [url, code] of last) console.error(`  ${url} → ${code || "sin conexión"}`)
+	for (const [url, code] of last)
+		console.error(`  ${url} → ${code || "sin conexión"}`)
 	console.error(`Log: ${logPath}`)
 	process.exit(1)
 }
@@ -80,13 +81,17 @@ if (mesa === 0) {
 	mesa = await httpStatus(mesaUrl)
 }
 if (mesa === 200) {
-	console.log("Mesa ya responde 200 en http://127.0.0.1:8787/api/health. No la toco.")
+	console.log(
+		"Mesa ya responde 200 en http://127.0.0.1:8787/api/health. No la toco.",
+	)
 } else if (mesa !== 0) {
 	console.log(`Mesa ocupa el 8787 (HTTP ${mesa}). No la mato.`)
 } else {
 	const pid = startDetached([resolve(root, "server/index.mjs")], root)
 	console.log(`Mesa no respondía. La levanté (pid ${pid}).`)
-	await waitFor("Mesa", [mesaUrl], (rows) => rows.every(([, code]) => code === 200))
+	await waitFor("Mesa", [mesaUrl], (rows) =>
+		rows.every(([, code]) => code === 200),
+	)
 	console.log("Mesa en 200.")
 }
 
@@ -103,7 +108,8 @@ if (viteOk(vite)) {
 	for (const [url, code] of vite) console.log(`  ${code} ${url}`)
 } else if (viteAny(vite)) {
 	console.log("Vite ya responde en 5173. No lo reinicio.")
-	for (const [url, code] of vite) console.log(`  ${code || "sin conexión"} ${url}`)
+	for (const [url, code] of vite)
+		console.log(`  ${code || "sin conexión"} ${url}`)
 } else {
 	const viteBin = resolve(root, "node_modules/vite/bin/vite.js")
 	const pid = startDetached(
@@ -119,7 +125,9 @@ if (viteOk(vite)) {
 console.log("Demo: http://localhost:5173")
 
 if (process.argv.includes("--hold")) {
-	console.log("Vigilo 5173 y 8787. Si uno cae, lo levanto. No mato uno que ya responde.")
+	console.log(
+		"Vigilo 5173 y 8787. Si uno cae, lo levanto. No mato uno que ya responde.",
+	)
 	for (;;) {
 		await sleep(3000)
 		const mesaNow = await httpStatus(mesaUrl)
@@ -135,7 +143,9 @@ if (process.argv.includes("--hold")) {
 				resolve(root, "app"),
 				{ PYMESOLVE_PRESENT: "1" },
 			)
-			console.log(`Vite caído. Lo levanté sin recarga en caliente (pid ${pid}).`)
+			console.log(
+				`Vite caído. Lo levanté sin recarga en caliente (pid ${pid}).`,
+			)
 		}
 	}
 }

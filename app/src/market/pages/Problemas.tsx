@@ -1,27 +1,27 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { api } from "../api"
 import { rubro } from "../labels"
 import { useMode } from "../mode"
 import { formatUsdc } from "../money"
+import { currentPhase } from "../phases"
 import styles from "../styles.module.css"
-import { setAppMode } from "../theme"
 import { type Molde, type Pool, type Role } from "../types"
 
 function mirada(role: Role): { kicker: string; title: string; lede: string } {
 	switch (role) {
 		case "pyme":
 			return {
-				kicker: "Tu negocio",
+				kicker: "La pyme paga una vez",
 				title: "Encontrá quién te lo hace.",
-				lede: "Publicá lo que te falta. Un oficio lo toma. Si otro pide lo mismo, se juntan.",
+				lede: "Publicá lo que te falta. Si otro comercio pide lo mismo, se juntan en un solo encargo.",
 			}
 		case "dev":
 			return {
-				kicker: "Usuario",
+				kicker: "Oficios · Encargos abiertos",
 				title: "Hay encargos para tomar.",
-				lede: "Negocios que arrancan buscan oficio. Tomás uno y cobrás esa meta.",
+				lede: "Comercios que arrancan juntan un solo pedido. Lo tomás una vez y cobrás la meta completa.",
 			}
 		case "admin":
 			return {
@@ -34,12 +34,6 @@ function mirada(role: Role): { kicker: string; title: string; lede: string } {
 			return neverRole
 		}
 	}
-}
-
-function junta(pool: Pool, actorId: string): string {
-	const mine = pool.members.find((m) => m.pyme_id === actorId)
-	const share = mine?.amount_usdc ?? pool.members[0]?.amount_usdc ?? pool.committed_usdc
-	return `${pool.members.length} ya lo pidieron. Sumarte sale ${formatUsdc(share)}. Solo saldría ${formatUsdc(pool.committed_usdc)}.`
 }
 
 function pasoDe(role: Role, pool: Pool, actorId: string): string {
@@ -61,9 +55,38 @@ function pasoDe(role: Role, pool: Pool, actorId: string): string {
 	}
 }
 
+function phaseBadge(pool: Pool): string {
+	switch (currentPhase(pool)) {
+		case "juntar":
+			return "Juntando"
+		case "firmar":
+			return "Por confirmar"
+		case "oficio":
+			return pool.dev_id ? "Tomado" : "Busca oficio"
+		case "depositar":
+			return "En retén"
+		case "carta":
+			return "Falta la carta"
+		case "cerrar":
+			return pool.status === "Released" || pool.status === "Resolved"
+				? "Cerrado"
+				: "Por revisar"
+		default:
+			return "Abierto"
+	}
+}
+
+function shareOf(pool: Pool, actorId: string): number {
+	const mine = pool.members.find((m) => m.pyme_id === actorId)
+	return (
+		mine?.amount_usdc ?? pool.members[0]?.amount_usdc ?? pool.committed_usdc
+	)
+}
+
 export function Problemas() {
 	const { role, actorId } = useMode()
 	const look = mirada(role)
+	const searchId = useId()
 	const [draft, setDraft] = useState("")
 	const [q, setQ] = useState("")
 	useEffect(() => {
@@ -85,10 +108,23 @@ export function Problemas() {
 	const molde = moldes.data?.[0]
 
 	const featured = useMemo(() => {
-		const open = (pools.data ?? []).find(
-			(p) => p.status === "Open" || p.status === "Proposed",
+		const list = pools.data ?? []
+		return (
+			list.find(
+				(p) =>
+					p.members.length > 0 &&
+					(p.status === "Open" || p.status === "Proposed"),
+			) ??
+			list.find(
+				(p) =>
+					p.members.length > 0 &&
+					p.status !== "Cancelled" &&
+					p.status !== "Released" &&
+					p.status !== "Resolved",
+			) ??
+			list.find((p) => p.members.length > 0) ??
+			list[0]
 		)
-		return open ?? pools.data?.[0]
 	}, [pools.data])
 
 	const hit = useMemo(() => {
@@ -100,46 +136,67 @@ export function Problemas() {
 		return (pools.data ?? []).find((p) => p.id === hit.poolId) ?? null
 	}, [hit, pools.data])
 
+	const featuredShare = featured ? shareOf(featured, actorId) : 0
+	const featuredSavings = featured
+		? Math.max(featured.committed_usdc - featuredShare, 0)
+		: 0
+
 	return (
 		<section>
-			<p className={styles.kicker}>{look.kicker}</p>
-			<h1 className={styles.display}>{look.title}</h1>
-			<p className={styles.lede}>{look.lede}</p>
+			<div className={styles.pageHeader}>
+				<p className={styles.kicker}>{look.kicker}</p>
+				<h1 className={styles.display}>{look.title}</h1>
+				<p className={styles.lede}>{look.lede}</p>
+			</div>
 
-			{role !== "admin" ? (
-				<button
-					type="button"
-					className={styles.invite}
-					onClick={() => setAppMode("dopamina")}
-				>
-					<span className={styles.kicker}>Opcional</span>
-					<strong>
-						{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
-					</strong>
-					<em>A la derecha se pone verde. A la izquierda se va.</em>
-				</button>
-			) : null}
-
-			<label className={styles.search}>
-				{role === "dev" ? "Buscar ofertas" : "Buscar"}
-				<input
-					value={draft}
-					onChange={(e) => setDraft(e.target.value)}
-					placeholder={
-						role === "dev"
-							? "video, whatsapp, Desamparados"
-							: "video, marca, Hatillo"
-					}
-					enterKeyHint="search"
-				/>
-			</label>
+			<search className={styles.search}>
+				<label htmlFor={searchId}>
+					{role === "dev"
+						? "Buscar una oferta (una frase, un resultado)"
+						: "Buscar qué se está pidiendo"}
+				</label>
+				<div className={styles.searchRow}>
+					<input
+						id={searchId}
+						type="search"
+						value={draft}
+						onChange={(e) => setDraft(e.target.value)}
+						placeholder={
+							role === "dev"
+								? "video, whatsapp, Desamparados"
+								: "video, marca, Hatillo"
+						}
+						inputMode="search"
+						enterKeyHint="search"
+						autoCorrect="off"
+						spellCheck={false}
+					/>
+					{draft ? (
+						<button
+							type="button"
+							className={styles.searchClear}
+							onClick={() => {
+								setDraft("")
+								setQ("")
+							}}
+						>
+							Limpiar
+						</button>
+					) : null}
+				</div>
+			</search>
 
 			{searching ? (
 				problems.isFetching ? (
-					<p>Buscando una sola oferta…</p>
+					<p className={styles.empty}>Buscando una sola oferta…</p>
 				) : hit ? (
 					<article className={styles.card}>
-						<p className={styles.kicker}>Un solo resultado · {rubro(hit.category)}</p>
+						<div className={styles.cardHead}>
+							<span className={styles.badge}>Un solo resultado</span>
+							<span className={`${styles.badge} ${styles.badgeAccent}`}>
+								{rubro(hit.category)}
+							</span>
+						</div>
 						<h2 className={styles.job}>{hit.title}</h2>
 						<p>{hit.body}</p>
 						<div className={styles.names}>
@@ -148,19 +205,24 @@ export function Problemas() {
 									{hit.pymeName}
 									<em>{hit.neighborhood}</em>
 								</span>
-								<b>{formatUsdc(hit.amountUsdc)}</b>
+								<b>{formatUsdc(hit.amountUsdc)} USDC</b>
 							</Link>
 						</div>
 						{hitPool ? (
 							<>
-								<div className={styles.plate}>
-									<strong>
-										{formatUsdc(hitPool.committed_usdc)}
-										<span>USDC</span>
-									</strong>
-									<span>{hitPool.members.length} comercios</span>
+								<div className={styles.split}>
+									<div className={styles.splitMain}>
+										<span>Tu parte</span>
+										<strong>
+											{formatUsdc(shareOf(hitPool, actorId))} USDC
+										</strong>
+									</div>
+									<div className={styles.splitSide}>
+										<span>Meta en grupo</span>
+										<strong>{formatUsdc(hitPool.committed_usdc)} USDC</strong>
+										<em>{hitPool.members.length} comercios</em>
+									</div>
 								</div>
-								<p>{junta(hitPool, actorId)}</p>
 							</>
 						) : (
 							<p className={styles.empty}>Todavía no se juntó con nadie.</p>
@@ -175,22 +237,43 @@ export function Problemas() {
 					</article>
 				) : (
 					<p className={styles.empty}>
-						Nada con esa frase. Probá video, whatsapp o un barrio.
+						Nada con «{q}». Probá video, whatsapp o un barrio.
 					</p>
 				)
 			) : featured ? (
 				<article className={styles.card}>
-					<p className={styles.kicker}>Un solo encargo</p>
+					<div className={styles.cardHead}>
+						<span className={styles.badge}>{rubro(featured.category)}</span>
+						<span className={`${styles.badge} ${styles.badgeAccent}`}>
+							{phaseBadge(featured)}
+						</span>
+					</div>
 					<h2 className={styles.job}>{featured.title}</h2>
 					<p>{featured.summary}</p>
-					<div className={styles.plate}>
-						<strong>
-							{formatUsdc(featured.committed_usdc)}
-							<span>USDC</span>
-						</strong>
-						<span>{featured.members.length} comercios</span>
+					<div className={styles.split}>
+						<div className={styles.splitMain}>
+							<span>{role === "dev" ? "Meta a cobrar" : "Si te sumás"}</span>
+							<strong>
+								{formatUsdc(
+									role === "dev" ? featured.committed_usdc : featuredShare,
+								)}{" "}
+								USDC
+							</strong>
+						</div>
+						<div className={styles.splitSide}>
+							<span>{role === "dev" ? "Grupo armado" : "Solo saldría"}</span>
+							<strong>
+								{role === "dev"
+									? `${featured.members.length} pymes`
+									: `${formatUsdc(featured.committed_usdc)} USDC`}
+							</strong>
+							{role !== "dev" && featuredSavings > 0 ? (
+								<em>Ahorrás {formatUsdc(featuredSavings)} USDC</em>
+							) : (
+								<em>Un solo trabajo</em>
+							)}
+						</div>
 					</div>
-					<p>{junta(featured, actorId)}</p>
 					<div className={styles.names}>
 						{featured.members.map((m) => (
 							<Link
@@ -203,7 +286,7 @@ export function Problemas() {
 									{m.pyme_id === actorId ? " · vos" : ""}
 									<em>{m.neighborhood}</em>
 								</span>
-								<b>{formatUsdc(m.amount_usdc)}</b>
+								<b>{formatUsdc(m.amount_usdc)} USDC</b>
 							</Link>
 						))}
 					</div>
@@ -216,7 +299,21 @@ export function Problemas() {
 			) : (
 				<p className={styles.empty}>Todavía no hay un problema publicado.</p>
 			)}
+
 			{molde ? <MoldeListo molde={molde} /> : null}
+
+			{role !== "admin" ? (
+				<Link to="/dopamina" className={styles.invite}>
+					<span className={styles.inviteBody}>
+						<span className={styles.kicker}>Dopamina · feed vertical</span>
+						<strong>
+							{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
+						</strong>
+						<em>Deslizá vertical tipo TikTok y guardá quien te sirve.</em>
+					</span>
+					<span className={styles.badge}>Abrir</span>
+				</Link>
+			) : null}
 		</section>
 	)
 }
@@ -224,20 +321,28 @@ export function Problemas() {
 function MoldeListo({ molde }: { molde: Molde }) {
 	const qc = useQueryClient()
 	const [busy, setBusy] = useState(false)
+	const ahorro = Math.max(molde.soloUsdc - molde.shareUsdc, 0)
 	return (
 		<article className={styles.card}>
-			<p className={styles.kicker}>Molde · {molde.devName}</p>
+			<div className={styles.cardHead}>
+				<span className={styles.badge}>Molde listo</span>
+				<span className={styles.badge}>{molde.devName}</span>
+			</div>
 			<h2 className={styles.job}>{molde.title}</h2>
 			<p>{molde.summary}</p>
-			<p>{molde.letter}</p>
-			<div className={styles.plate}>
-				<strong>
-					{formatUsdc(molde.shareUsdc)}
-					<span>USDC</span>
-				</strong>
-				<span>
-					{molde.waiting} en el próximo grupo · solo saldría {formatUsdc(molde.soloUsdc)}
-				</span>
+			<p className={styles.meta}>{molde.letter}</p>
+			<div className={styles.split}>
+				<div className={styles.splitMain}>
+					<span>Tu parte</span>
+					<strong>{formatUsdc(molde.shareUsdc)} USDC</strong>
+				</div>
+				<div className={styles.splitSide}>
+					<span>Solo saldría</span>
+					<strong>{formatUsdc(molde.soloUsdc)} USDC</strong>
+					<em>
+						{molde.waiting} en cola · ahorrás {formatUsdc(ahorro)}
+					</em>
+				</div>
 			</div>
 			<button
 				type="button"
@@ -251,7 +356,7 @@ function MoldeListo({ molde }: { molde: Molde }) {
 						.finally(() => setBusy(false))
 				}}
 			>
-				{molde.joined ? "Ya te sumaste" : "Sumarme al próximo"}
+				{molde.joined ? "Ya te sumaste al próximo" : "Sumarme al próximo"}
 			</button>
 		</article>
 	)

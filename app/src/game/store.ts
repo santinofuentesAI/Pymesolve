@@ -261,9 +261,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 			const meta = SPACE_META[space.type]
 			const delta = effectFor(space.type)
 			const players = m.players.map((pl, i) =>
-				i === m.current
-					? { ...pl, coins: Math.max(0, pl.coins + delta) }
-					: pl,
+				i === m.current ? { ...pl, coins: Math.max(0, pl.coins + delta) } : pl,
 			)
 			const lastEvent: GameEvent = {
 				playerId: p.id,
@@ -345,10 +343,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 			const mini = s.mini
 			const m = s.match
 			if (!mini || !m || mini.stage !== "play") return s
-			const best = mini.scores.reduce(
-				(max, score) => Math.max(max, score),
-				0,
-			)
+			const best = mini.scores.reduce((max, score) => Math.max(max, score), 0)
 			const winnerIds = m.players
 				.filter((_, index) => (mini.scores[index] ?? 0) === best)
 				.map((player) => player.id)

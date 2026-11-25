@@ -2,7 +2,12 @@
 import { Text } from "@react-three/drei"
 import { useEffect, useMemo } from "react"
 import * as THREE from "three"
-import { generateCity, type Building, type SignData, type Stall } from "./cityData"
+import {
+	generateCity,
+	type Building,
+	type SignData,
+	type Stall,
+} from "./cityData"
 import { neonAt } from "./constants"
 
 const CITY = generateCity()
@@ -121,9 +126,19 @@ function BuildingMesh({
 				/>
 			</mesh>
 			{building.h >= 6.5 ? (
-				<mesh position={[building.x + building.w * 0.28, building.h + 0.55, building.z]}>
+				<mesh
+					position={[
+						building.x + building.w * 0.28,
+						building.h + 0.55,
+						building.z,
+					]}
+				>
 					<boxGeometry args={[0.08, 0.85, 0.08]} />
-					<meshStandardMaterial color="#c9d0dc" metalness={0.7} roughness={0.3} />
+					<meshStandardMaterial
+						color="#c9d0dc"
+						metalness={0.7}
+						roughness={0.3}
+					/>
 				</mesh>
 			) : null}
 		</group>

@@ -10,7 +10,7 @@ export function roleLabel(role: Role): string {
 		case "pyme":
 			return "Comercio"
 		case "dev":
-			return "Usuario"
+			return "Oficio"
 		case "admin":
 			return "Mesa"
 		default: {
@@ -33,7 +33,8 @@ export function Who() {
 	const { role, actorId } = useMode()
 	const pymes = useQuery({ queryKey: ["pymes"], queryFn: api.pymes })
 	const devs = useQuery({ queryKey: ["devs"], queryFn: api.devs })
-	const loading = role === "dev" ? devs.isLoading : role === "pyme" ? pymes.isLoading : false
+	const loading =
+		role === "dev" ? devs.isLoading : role === "pyme" ? pymes.isLoading : false
 	const me =
 		role === "dev"
 			? devs.data?.find((u) => u.id === actorId)
@@ -41,14 +42,24 @@ export function Who() {
 				? pymes.data?.find((u) => u.id === actorId)
 				: undefined
 	const name =
-		role === "admin" ? "La mesa" : loading ? "…" : (me?.name ?? "Elegí quién sos")
+		role === "admin"
+			? "La mesa"
+			: loading
+				? "Cargando…"
+				: (me?.name ?? "Elegí quién sos")
 
 	return (
-		<Link to="/ajustes" className={styles.who}>
-			<strong>{name}</strong>
-			<span>
-				{roleLabel(role)}
-				{role === "dev" && me && !me.verified ? " · en revisión" : ""}
+		<Link
+			to="/ajustes"
+			className={styles.who}
+			aria-label={`Cuenta activa: ${name} (${roleLabel(role)}). Ir a Ajustes`}
+		>
+			<span className={styles.whoLeft}>
+				<strong>{name}</strong>
+			</span>
+			<span className={styles.whoRight}>
+				{role === "dev" && me && !me.verified ? <span>En revisión</span> : null}
+				<span className={styles.whoRole}>{roleLabel(role)}</span>
 			</span>
 		</Link>
 	)

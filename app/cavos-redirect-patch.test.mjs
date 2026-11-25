@@ -72,10 +72,7 @@ test("published react entry is patched at login and callback", () => {
 	)
 	const patched = patchCavosReactSource(source)
 	assert.notEqual(patched, source)
-	assert.match(
-		patched,
-		/getGoogleOAuthUrl\(__cavosRegisteredRedirectUri\(\)\)/,
-	)
+	assert.match(patched, /getGoogleOAuthUrl\(__cavosRegisteredRedirectUri\(\)\)/)
 	assert.match(
 		patched,
 		/handleCallback\(authData, __cavosRegisteredRedirectUri\(\)\)/,
@@ -88,14 +85,8 @@ test("published react entry is patched at login and callback", () => {
 		patched,
 		/handleCallback\(authData, cleanUrl\.toString\(\)\)/,
 	)
-	assert.doesNotMatch(
-		patched,
-		/handleCallback\(authData, cleanUrl\.origin\)/,
-	)
+	assert.doesNotMatch(patched, /handleCallback\(authData, cleanUrl\.origin\)/)
 	const marker = "auth.sendOtp(email)"
 	assert.equal(source.includes(marker), true)
-	assert.equal(
-		patched.split(marker).length,
-		source.split(marker).length,
-	)
+	assert.equal(patched.split(marker).length, source.split(marker).length)
 })

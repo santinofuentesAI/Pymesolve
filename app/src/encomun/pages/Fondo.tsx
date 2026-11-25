@@ -1,5 +1,5 @@
-import { fondos } from "@stellar-scaffold/app-lib/clients"
 import { shortAddress } from "@stellar-scaffold/app-lib"
+import { fondos } from "@stellar-scaffold/app-lib/clients"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useCavosState } from "../../cavos/context"
@@ -10,10 +10,10 @@ import { jarLabel, libro, nombres, type JarName, type Persona } from "../api"
 import { devolver, leerFondo, pedir, poner, tomarAdelanto, ver } from "../chain"
 import { pasoActual, textoDeConfirmacion } from "../flow"
 import { cargarPlataDePrueba, monto } from "../plata"
+import styles from "../styles.module.css"
 import { Ajustes } from "./Ajustes"
 import { Categoria } from "./Categoria"
 import { Libro } from "./Libro"
-import styles from "../styles.module.css"
 
 type Tab = JarName | "libro" | "ajustes"
 type ToneTab = Exclude<Tab, "ajustes">

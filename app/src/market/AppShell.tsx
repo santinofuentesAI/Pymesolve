@@ -85,9 +85,7 @@ export function AppShell() {
 					<span className={styles.roleChip}>
 						{role} · {me?.name ?? actorId}
 					</span>
-					{address && (
-						<span className={styles.cash}>{usdc ?? "0"} USDC</span>
-					)}
+					{address && <span className={styles.cash}>{usdc ?? "0"} USDC</span>}
 					<ConnectAccount />
 				</div>
 			</header>

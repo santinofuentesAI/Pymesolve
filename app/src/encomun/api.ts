@@ -116,7 +116,9 @@ export const nombres = {
 
 export const libro = {
 	lineas: () => req<ChainLine[]>("/api/comunidad/lineas"),
-	guardarLinea: (line: Omit<ChainLine, "status"> & { status: ChainLine["status"] }) =>
+	guardarLinea: (
+		line: Omit<ChainLine, "status"> & { status: ChainLine["status"] },
+	) =>
 		req<ChainLine>("/api/comunidad/linea", {
 			method: "POST",
 			body: JSON.stringify(line),

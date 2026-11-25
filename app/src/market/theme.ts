@@ -58,6 +58,12 @@ export function setAppMode(appMode: AppMode) {
 	publish({ ...read(), appMode })
 }
 
+export const INTRO_EVENT = "pymesolve:open-intro"
+
+export function openIntro() {
+	window.dispatchEvent(new Event(INTRO_EVENT))
+}
+
 export function usePrefs(): Prefs {
 	return useSyncExternalStore(
 		(cb) => {

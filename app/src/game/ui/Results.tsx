@@ -1,7 +1,6 @@
 // Pantalla de resultados: ranking por monedas, ganador destacado y opciones de revancha/menú.
 import { useGameStore } from "../store"
-import Menu from "./Menu"
-import type { MenuItem } from "./Menu"
+import Menu, { type MenuItem } from "./Menu"
 import styles from "./ui.module.css"
 
 export default function Results() {

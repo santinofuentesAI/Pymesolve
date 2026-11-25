@@ -4,68 +4,45 @@ import styles from "./styles.module.css"
 const STEPS: {
 	kicker: string
 	title: string
-	body?: string
+	body: string
+	highlight?: {
+		leftLabel: string
+		leftValue: string
+		rightLabel: string
+		rightValue: string
+	}
 	points?: string[]
 }[] = [
 	{
-		kicker: "El problema",
-		title: "El mismo video. Tres veces.",
-		body: "Una soda, una pulpería y un salón necesitan 20 segundos del plato. Hoy pagan tres presupuestos por un solo trabajo.",
+		kicker: "La pyme paga una vez",
+		title: "El mismo trabajo. Un solo presupuesto.",
+		body: "Tres comercios que necesitan el mismo video de 20 segundos juntan un solo encargo. Cada uno aporta su parte; el oficio cobra la meta completa.",
+		highlight: {
+			leftLabel: "Tu parte en grupo",
+			leftValue: "10 USDC",
+			rightLabel: "Solo saldría",
+			rightValue: "30 USDC",
+		},
 	},
 	{
-		kicker: "Costa Rica",
-		title: "36.098 pymes ya registradas.",
-		body: "De 2022 a 2026 casi se duplicaron en el MEIC. 98 de cada 100 empresas del país son pymes. No es un nicho: es el mostrador.",
+		kicker: "Quién te lo hace",
+		title: "Oficios con carta y moldes que se repiten.",
+		body: "Un oficio revisado toma el encargo y deja la carta del lunes: qué se graba, dónde se sube y cómo se repite. Ese molde sirve para el próximo grupo.",
 	},
 	{
-		kicker: "Qué resuelve",
-		title: "Pagan una vez.",
-		body: "Cada una pone 10. La meta es 30 USDC. Un oficio cobra esa meta, no tres trabajos sueltos.",
+		kicker: "El retén cuida el trato",
+		title: "La plata espera hasta «Yo lo vi».",
+		body: "Cada comercio deja su USDC en el retén. El dinero no se suelta hasta que el oficio entrega la carta y otra persona confirma que lo vio. Si hay pelea, la mesa desempata.",
 	},
 	{
-		kicker: "¿Quién me lo hace?",
-		title: "El oficio que ya tiene la carta.",
-		body: "Si el pedido se parece a uno que ya se resolvió, se le ofrece primero a quien lo dejó escrito.",
-	},
-	{
-		kicker: "¿Y si nadie lo toma?",
-		title: "Sigue abierto.",
-		body: "No se inventa un trabajador. Primero la dueña de la carta. Después, oficios que dijeron que ese rubro les sirve.",
-	},
-	{
-		kicker: "¿Y si se lleva la plata?",
-		title: "La plata espera.",
-		body: "Sale con la carta del lunes y un “Yo lo vi” de otra persona. Quien pide el trabajo no se confirma a sí mismo.",
-	},
-	{
-		kicker: "¿Mi nombre queda público?",
-		title: "El nombre se queda afuera.",
-		body: "El barrio y el chat también. En el libro, la otra pyme aparece como “Un comercio”.",
-	},
-	{
-		kicker: "¿Una máquina decide?",
-		title: "No firma y no mueve plata.",
-		body: "Tampoco verifica gente. Quién cobra lo deciden la carta, “Yo lo vi” y, si hay pelea, la mesa.",
-	},
-	{
-		kicker: "¿Esto es plata de verdad?",
-		title: "En la demo, no vale.",
-		body: "Es plata de prueba para ver el camino. Lo que se enseña es el trato: una vez, no tres.",
-	},
-	{
-		kicker: "Qué hace",
-		title: "Una app, un encargo.",
+		kicker: "Privado y listo para probar",
+		title: "Tu nombre, barrio y chat no salen a la red.",
+		body: "En el libro público los demás comercios aparecen como «Un comercio». En esta demo usás plata de prueba para recorrer el flujo completo.",
 		points: [
-			"Junta el mismo pedido.",
-			"Muestra el precio de sumarte y el de hacerlo solo.",
-			"Guarda la carta para el próximo grupo.",
-			"Pasa oficios como un mazo.",
+			"Explorá el primer encargo abierto sin crear cuenta.",
+			"Entrá arriba con correo o Google para confirmar y depositar.",
+			"Cambiá entre Comercio, Oficio y Mesa al fondo de Ajustes.",
 		],
-	},
-	{
-		kicker: "La próxima",
-		title: "Esa carta se cobra otra vez.",
-		body: "El lunes queda el ritual. El próximo grupo no empieza de cero: se suma, y el oficio lo cobra de nuevo.",
 	},
 ]
 
@@ -76,20 +53,46 @@ export function Intro({ onDone }: { onDone: () => void }) {
 	if (!current) return null
 
 	return (
-		<div className={styles.intro}>
+		<div
+			className={styles.intro}
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="intro-title"
+		>
 			<div className={styles.introPanel}>
 				<div className={styles.introTop}>
 					<span>
-						{step + 1} de {STEPS.length}
+						Paso {step + 1} de {STEPS.length}
 					</span>
 					<button type="button" onClick={onDone}>
 						Saltar
 					</button>
 				</div>
+				<div className={styles.introBars} aria-hidden="true">
+					{STEPS.map((s, idx) => (
+						<span
+							key={s.kicker}
+							className={`${styles.introBar} ${idx <= step ? styles.introBarOn : ""}`}
+						/>
+					))}
+				</div>
 				<div className={styles.introBody}>
 					<p className={styles.kicker}>{current.kicker}</p>
-					<h1>{current.title}</h1>
-					{current.body ? <p>{current.body}</p> : null}
+					<h1 id="intro-title">{current.title}</h1>
+					<p>{current.body}</p>
+					{current.highlight ? (
+						<div className={styles.split}>
+							<div className={styles.splitMain}>
+								<span>{current.highlight.leftLabel}</span>
+								<strong>{current.highlight.leftValue}</strong>
+							</div>
+							<div className={styles.splitSide}>
+								<span>{current.highlight.rightLabel}</span>
+								<strong>{current.highlight.rightValue}</strong>
+								<em>Ahorrás 20 USDC</em>
+							</div>
+						</div>
+					) : null}
 					{current.points ? (
 						<ul>
 							{current.points.map((point) => (

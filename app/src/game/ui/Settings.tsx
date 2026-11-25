@@ -1,8 +1,7 @@
 // Ajustes: sonido, velocidad de la CPU y número de rondas.
 import { useState } from "react"
 import { useInput } from "../input"
-import { useGameStore } from "../store"
-import type { CpuSpeed } from "../store"
+import { useGameStore, type CpuSpeed } from "../store"
 import styles from "./ui.module.css"
 
 interface Row {

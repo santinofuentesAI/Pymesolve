@@ -4,7 +4,7 @@ import globals from "globals"
 
 /** @type {import("eslint").Linter.Config[]} */
 export default [
-	globalIgnores(["dist"]),
+	globalIgnores(["dist", "src/**/*.test.ts"]),
 	...config,
 	{
 		files: ["**/*.{ts,tsx}"],

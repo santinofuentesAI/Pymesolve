@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "npm start",
-		"start": "concurrently --kill-others-on-fail --names stellar,vite,mesa -c gray,green,yellow --pad-prefix \"stellar scaffold watch --build-clients\" \"vite\" \"node ../server/index.mjs\"",
+    "start": "concurrently --kill-others-on-fail --names stellar,vite,mesa -c gray,green,yellow --pad-prefix \"stellar scaffold watch --build-clients\" \"vite\" \"node ../server/index.mjs\"",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",

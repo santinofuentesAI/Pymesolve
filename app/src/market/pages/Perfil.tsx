@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import { api } from "../api"
 import { oficio, rubro } from "../labels"
 import { useMode } from "../mode"
@@ -8,6 +8,7 @@ import styles from "../styles.module.css"
 
 export function Perfil() {
 	const { id } = useParams()
+	const nav = useNavigate()
 	const { actorId } = useMode()
 	const user = useQuery({
 		queryKey: ["user", id],
@@ -25,18 +26,27 @@ export function Perfil() {
 		enabled: Boolean(user.data?.github && user.data.verified),
 	})
 
-	if (user.isLoading) return <p>Abriendo el perfil…</p>
+	if (user.isLoading) return <p className={styles.empty}>Abriendo el perfil…</p>
 	const me = user.data
 	if (!me) return <p className={styles.empty}>No está esa persona.</p>
 
 	const published = (problems.data ?? []).filter((p) => p.pymeId === me.id)
 	const done = (pools.data ?? []).filter(
 		(p) =>
-			p.dev_id === me.id && (p.status === "Released" || p.status === "Resolved"),
+			p.dev_id === me.id &&
+			(p.status === "Released" || p.status === "Resolved"),
 	)
 
 	return (
 		<section>
+			<button
+				type="button"
+				className={styles.backLink}
+				onClick={() => void nav(-1)}
+			>
+				← Volver
+			</button>
+
 			<div className={styles.hero}>
 				<p className={styles.kicker}>
 					{me.kind === "dev" ? "Oficio" : "Comercio"} · {oficio(me.trade)} ·{" "}
@@ -44,12 +54,31 @@ export function Perfil() {
 				</p>
 				<h1>{me.name}</h1>
 			</div>
+
+			{me.kind === "dev" ? (
+				<div className={styles.cardHead}>
+					<span
+						className={`${styles.badge} ${me.verified ? styles.badgeOk : styles.badgeWarn}`}
+					>
+						{me.verified ? "Verificado por la mesa" : "En revisión"}
+					</span>
+				</div>
+			) : null}
+
+			{me.kind === "dev" && !me.verified && (
+				<p className={styles.note}>
+					La mesa está revisando sus enlaces. Hasta que se apruebe, no toma
+					encargos.
+				</p>
+			)}
+
 			<article className={styles.card}>
 				<p className={styles.kicker}>
 					{me.kind === "dev" ? "Qué hace" : "Qué es este comercio"}
 				</p>
 				<p>{me.bio || "Todavía no se presentó."}</p>
 			</article>
+
 			{me.pedido ? (
 				<article className={styles.card}>
 					<p className={styles.kicker}>Qué pide</p>
@@ -58,6 +87,7 @@ export function Perfil() {
 					</p>
 				</article>
 			) : null}
+
 			{(me.bullets ?? []).length > 0 && (
 				<article className={styles.card}>
 					<p className={styles.kicker}>
@@ -72,69 +102,98 @@ export function Perfil() {
 					</ul>
 				</article>
 			)}
-			{me.kind === "dev" && !me.verified && (
-				<p className={styles.note}>
-					En revisión. La mesa mira el enlace. Hasta que diga que sí, no toma
-					encargos.
-				</p>
-			)}
-			{me.kind === "dev" && me.verified && (
-				<p>La mesa ya lo miró. Puede tomar encargos.</p>
-			)}
-			{me.kind === "pyme" && (
-				<div className={styles.list}>
-					{published.map((p) => (
-						<div key={p.id} className={styles.listRow}>
-							<div>
+
+			{me.kind === "pyme" && published.length > 0 && (
+				<div className={styles.form}>
+					<div className={styles.sectionHead}>
+						<h2>Pedidos publicados</h2>
+						<span className={styles.badge}>{published.length}</span>
+					</div>
+					<div className={styles.list}>
+						{published.map((p) => (
+							<div key={p.id} className={styles.card}>
+								<div className={styles.cardHead}>
+									<span className={styles.badge}>{rubro(p.category)}</span>
+									<b>{formatUsdc(p.amountUsdc)} USDC</b>
+								</div>
 								<p>
 									<strong>{p.title}</strong>
 								</p>
 								<p>{p.body}</p>
-								<p>
-									{rubro(p.category)} · {formatUsdc(p.amountUsdc)} USDC
-								</p>
+								{p.poolId ? (
+									<Link className={styles.block} to={`/encargo/${p.poolId}`}>
+										<button type="button">Ver encargo</button>
+									</Link>
+								) : null}
 							</div>
-							{p.poolId ? (
-								<Link to={`/encargo/${p.poolId}`}>Ver</Link>
-							) : null}
-						</div>
-					))}
+						))}
+					</div>
 				</div>
 			)}
-			{me.kind === "dev" ? (
-				<ul className={styles.bullets}>
-					{me.drive ? (
-						<li>
-							<a href={me.drive} target="_blank" rel="noreferrer">
-								Drive
+
+			{me.kind === "dev" && (me.drive || me.social || me.linkedin) ? (
+				<div className={styles.form}>
+					<div className={styles.sectionHead}>
+						<h2>Portafolio y trabajos</h2>
+					</div>
+					<div className={styles.list}>
+						{me.drive ? (
+							<a
+								className={styles.listRow}
+								href={me.drive}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<span>
+									<strong>Drive o videos</strong>
+									<p className={styles.meta}>{me.drive}</p>
+								</span>
+								<span className={styles.badge}>Abrir</span>
 							</a>
-						</li>
-					) : null}
-					{me.social ? (
-						<li>
-							<a href={me.social} target="_blank" rel="noreferrer">
-								Página
+						) : null}
+						{me.social ? (
+							<a
+								className={styles.listRow}
+								href={me.social}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<span>
+									<strong>Página o WhatsApp</strong>
+									<p className={styles.meta}>{me.social}</p>
+								</span>
+								<span className={styles.badge}>Abrir</span>
 							</a>
-						</li>
-					) : null}
-					{me.linkedin ? (
-						<li>
-							<a href={me.linkedin} target="_blank" rel="noreferrer">
-								LinkedIn o Fiverr
+						) : null}
+						{me.linkedin ? (
+							<a
+								className={styles.listRow}
+								href={me.linkedin}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<span>
+									<strong>LinkedIn o Fiverr</strong>
+									<p className={styles.meta}>{me.linkedin}</p>
+								</span>
+								<span className={styles.badge}>Abrir</span>
 							</a>
-						</li>
-					) : null}
-				</ul>
+						) : null}
+					</div>
+				</div>
 			) : null}
+
 			{me.kind === "dev" && me.verified ? (
-				<div>
+				<div className={styles.form}>
 					{gh.data ? (
-						<div className={styles.card}>
-							<p className={styles.kicker}>GitHub</p>
-							<p>
-								{gh.data.publicRepos} repos · desde{" "}
-								{new Date(gh.data.createdAt).getFullYear()}
-							</p>
+						<article className={styles.card}>
+							<div className={styles.cardHead}>
+								<p className={styles.kicker}>GitHub</p>
+								<span className={styles.badge}>
+									{gh.data.publicRepos} repos · desde{" "}
+									{new Date(gh.data.createdAt).getFullYear()}
+								</span>
+							</div>
 							<ul className={styles.bullets}>
 								{gh.data.repos.map((r) => (
 									<li key={r.name}>
@@ -144,28 +203,35 @@ export function Perfil() {
 									</li>
 								))}
 							</ul>
-						</div>
+						</article>
 					) : null}
 					{done.length > 0 ? (
 						<div className={styles.list}>
+							<div className={styles.sectionHead}>
+								<h2>Cartas entregadas</h2>
+								<span className={styles.badge}>{done.length}</span>
+							</div>
 							{done.map((p) => (
-								<div key={p.id} className={styles.listRow}>
+								<Link
+									key={p.id}
+									to={`/encargo/${p.id}`}
+									className={styles.listRow}
+								>
 									<p>
 										<strong>{p.title}</strong>
 									</p>
-									<Link to={`/encargo/${p.id}`}>Carta</Link>
-								</div>
+									<span className={styles.badge}>Ver carta</span>
+								</Link>
 							))}
 						</div>
 					) : null}
 				</div>
 			) : null}
+
 			{me.id === actorId && (
-				<p>
-					<Link className={styles.link} to="/ajustes">
-						Editar en Ajustes
-					</Link>
-				</p>
+				<Link className={styles.block} to="/ajustes">
+					<button type="button">Editar mi perfil en Ajustes</button>
+				</Link>
 			)}
 		</section>
 	)
