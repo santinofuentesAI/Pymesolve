@@ -30,9 +30,9 @@ const STEPS: {
 		body: "Un oficio revisado toma el encargo y deja la carta del lunes: qué se graba, dónde se sube y cómo se repite. Ese molde sirve para el próximo grupo.",
 	},
 	{
-		kicker: "El retén cuida el trato",
-		title: "La plata espera hasta «Yo lo vi».",
-		body: "Cada comercio deja su USDC en el retén. El dinero no se suelta hasta que el oficio entrega la carta y otra persona confirma que lo vio. Si hay pelea, la mesa desempata.",
+		kicker: "Crecimiento sin humo",
+		title: "Cupones QR y retén cuando hace falta.",
+		body: "Cada negocio arma su plan semanal medible y puede emitir cupones QR anti-captura con comercios vecinos. Si contratan un oficio, el retén cuida el trato hasta «Yo lo vi».",
 	},
 	{
 		kicker: "Privado y listo para probar",

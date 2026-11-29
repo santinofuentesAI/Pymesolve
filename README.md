@@ -5,8 +5,8 @@
 <h1 align="center">PymeSolve</h1>
 
 <p align="center">
-  <strong>¿Quién te lo hace? La pyme paga una vez, no tres.</strong><br />
-  Mercado de encargos compartidos para pequeñas y medianas empresas en Costa Rica, sobre Stellar Testnet, Trustless Work y Cavos.
+  <strong>Crecimiento medible, encargos compartidos y cupones QR anti-fraude para pymes.</strong><br />
+  Plataforma móvil para Costa Rica sobre Stellar Testnet, Soroban, Trustless Work y Cavos.
 </p>
 
 <p align="center">
@@ -20,9 +20,9 @@
 
 ---
 
-Una pyme publica lo que necesita. Si otro comercio pide algo parecido en el mismo rubro, **se juntan ambos problemas en un solo encargo** (asistido en local por IA o plantillas). Un oficio verificado ve el encargo, lo toma y entrega la **carta del lunes**, mientras el USDC espera en un **retén** de Trustless Work hasta que otra persona confirma **Yo lo vi**.
+Una pyme entra con una meta concreta (**más mensajes de WhatsApp**, **más reseñas en Google**, o **alianzas con comercios vecinos**), recibe un plan semanal en 3 pasos y puede emitir **cupones QR en Soroban** que se queman al canjearse en caja para evitar capturas repetidas. Cuando necesita producción o estrategia, publica un pedido: si otro comercio pide algo parecido en el mismo rubro, **se juntan en un solo encargo** con retén USDC hasta confirmar **Yo lo vi**.
 
-Sin extensiones ni frases semilla: con **Cavos** se entra con correo o Google y el XLM solo cubre comisiones mínimas de red. Además incluye un modo rápido tipo mazo de tarjetas (**deslizar a la derecha = Me sirve**, **izquierda = Ahora no**) que guarda personas y moldes en **Gente que me sirve**, con perfil completo y chat directo en **Encargos**.
+Sin extensiones ni frases semilla: con **Cavos** se entra con correo o Google y el XLM solo cubre comisiones mínimas de red. Además incluye **Dopamina** (feed vertical estilo TikTok con riel lateral de **Me sirve** / **Perfil** / **Chat** para explorar comercios, oficios y moldes) y un modelo híbrido pensado para la realidad local: **SINPE Móvil en Costa Rica** y **USDC sobre Stellar (`SEP-24`)** para talento remoto en Latinoamérica.
 
 ---
 
@@ -77,13 +77,26 @@ La navegación inferior y el flujo completo cambian según quién entra. El sele
 
 | Rol | Qué hace | Pestañas abajo |
 | --- | --- | --- |
-| **Comercio (Pyme)** | Publica pedidos, se suma a gemelos, deposita en el retén y confirma entregas. | `Problemas` · `Encargos` · `Publicar` · `Libro` · `Ajustes` |
-| **Oficio** | Toma encargos, abre el retén, entrega la carta del lunes y reutiliza moldes. | `Ofertas` · `Encargos` · `Chats` · `Libro` · `Ajustes` |
+| **Comercio (Pyme)** | Plan semanal, cupones QR, pedidos compartidos, retén y confirmación de entregas. | `Problemas` · `Dopamina` · `Encargos` · `Publicar` · `Libro` · `Ajustes` |
+| **Oficio** | Toma encargos, abre el retén, entrega la carta del lunes y reutiliza moldes. | `Ofertas` · `Dopamina` · `Encargos` · `Chats` · `Libro` · `Ajustes` |
 | **Mesa** | Revisa altas de portafolio y desempata disputas cuando un comercio la llama. | `Mesa` · `Altas` · `Chats` · `Libro` · `Ajustes` |
 
 - **Búsqueda directa:** una frase, un resultado claro (sin grillas interminables).
 - **Privacidad en el Libro:** cada pyme ve su propio nombre; los demás aparecen como **Un comercio** o **Un oficio**. Solo la mesa ve los nombres reales.
-- **Gente que me sirve:** lo que marcás a la derecha en el mazo queda en **Encargos** con perfil, enlaces de trabajo y chat directo.
+- **Dopamina estilo TikTok:** feed vertical con enganche (`Comercios` | `Oficios` | `Moldes`) y riel lateral para guardar en **Gente que me sirve** o abrir **Perfil** / **Chat**.
+
+---
+
+## Plan semanal y Cupones QR en Soroban (`/cupones`)
+
+En lugar de vender "seguidores", el comercio elige una meta semanal medible (**Más mensajes de WhatsApp**, **Más reseñas en Google**, o **Alianza del barrio**) y opera en tres pestañas limpias (`1. Plan` · `2. Cupones` · `3. Caja QR`):
+
+- **`emitir`:** crea una promo o alianza cruzada entre dos comercios del barrio (con cupo máximo de usos).
+- **`reclamar`:** asigna un pase único al cliente (con atribución opcional de referido) para evitar reenvíos infinitos por WhatsApp.
+- **`canjear`:** el comercio emisor o su aliado quema el pase en caja al validar el QR; una captura repetida queda bloqueada en cadena.
+- **`desactivar`:** pausa la promoción cuando el comercio lo decida.
+
+> **Riel híbrido pensado para el mercado real:** en Costa Rica los comercios pagan en colones vía **SINPE Móvil**; cuando el encargo involucra talento remoto en otros países de Latinoamérica, la liquidación corre en **USDC sobre Stellar** (`SEP-24` / anchors regionales).
 
 ---
 
