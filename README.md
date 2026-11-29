@@ -89,7 +89,7 @@ La navegación inferior y el flujo completo cambian según quién entra. El sele
 
 | Rol | Qué hace | Pestañas abajo |
 | --- | --- | --- |
-| **Comercio (Pyme)** | Plan semanal, cupones QR, pedidos compartidos, retén y confirmación de entregas. | `Problemas` · `Dopamina` · `Encargos` · `Publicar` · `Libro` · `Ajustes` |
+| **Comercio (Pyme)** | Plan semanal, enlace WhatsApp, cupones QR, campañas compartidas y confirmación. | `Inicio` · `Cupones` · `Dopamina` · `Encargos` · `Libro` · `Ajustes` |
 | **Oficio** | Toma encargos, abre el retén, entrega la carta del lunes y reutiliza moldes. | `Ofertas` · `Dopamina` · `Encargos` · `Chats` · `Libro` · `Ajustes` |
 | **Mesa** | Revisa altas de portafolio y desempata disputas cuando un comercio la llama. | `Mesa` · `Altas` · `Chats` · `Libro` · `Ajustes` |
 

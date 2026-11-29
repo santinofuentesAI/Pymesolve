@@ -14,33 +14,27 @@ const STEPS: {
 	points?: string[]
 }[] = [
 	{
-		kicker: "La pyme paga una vez",
-		title: "El mismo trabajo. Un solo presupuesto.",
-		body: "Tres comercios que necesitan el mismo video de 20 segundos juntan un solo encargo. Cada uno aporta su parte; el oficio cobra la meta completa.",
-		highlight: {
-			leftLabel: "Tu parte en grupo",
-			leftValue: "10 USDC",
-			rightLabel: "Solo saldría",
-			rightValue: "30 USDC",
-		},
+		kicker: "Alianzas del barrio · $0 en pauta",
+		title: "Intercambiá clientes con vecinos que no compiten.",
+		body: "Una soda y una barbería tienen los mismos clientes pero no se quitan ventas. Se recomiendan entre sí con pases únicos en vez de pagar anuncios caros.",
 	},
 	{
-		kicker: "Quién te lo hace",
-		title: "Oficios con carta y moldes que se repiten.",
-		body: "Un oficio revisado toma el encargo y deja la carta del lunes: qué se graba, dónde se sube y cómo se repite. Ese molde sirve para el próximo grupo.",
+		kicker: "Cupones QR de 1 solo uso",
+		title: "El pase se quema en caja, sin capturas repetidas.",
+		body: "Nada de mandar una foto de descuento que la gente reenvía veinte veces. Cada cupón se valida una sola vez en mostrador.",
 	},
 	{
-		kicker: "Crecimiento sin humo",
-		title: "Cupones QR y retén cuando hace falta.",
-		body: "Cada negocio arma su plan semanal medible y puede emitir cupones QR anti-captura con comercios vecinos. Si contratan un oficio, el retén cuida el trato hasta «Yo lo vi».",
+		kicker: "1 campaña compartida justa",
+		title: "1 trabajo real, 1 tarifa completa entre todos.",
+		body: "Si contratan a un creador, hace 1 sola campaña de ruta del barrio (nunca 3 trabajos regalados). El pago espera seguro hasta confirmar «Yo lo vi».",
 	},
 	{
-		kicker: "Privado y listo para probar",
-		title: "Tu nombre, barrio y chat no salen a la red.",
-		body: "En el libro público los demás comercios aparecen como «Un comercio». En esta demo usás plata de prueba para recorrer el flujo completo.",
+		kicker: "WhatsApp directo y SINPE local",
+		title: "Sin enredos cripto para tu negocio.",
+		body: "Entrás con correo o Google. En Costa Rica cobrás por SINPE Móvil y mandás clientes directo a tu WhatsApp; si contratás talento de otro país, cobra en USDC.",
 		points: [
-			"Explorá el primer encargo abierto sin crear cuenta.",
-			"Entrá arriba con correo o Google para confirmar y depositar.",
+			"Creá tu botón directo de WhatsApp y tu primer cupón en /cupones.",
+			"Explorá comercios, oficios y moldes en Dopamina.",
 			"Cambiá entre Comercio, Oficio y Mesa al fondo de Ajustes.",
 		],
 	},

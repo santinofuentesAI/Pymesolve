@@ -65,10 +65,10 @@ function tabsFor(role: Role): TabDef[] {
 					icon: <TabIcon path="M4 7h16v13H4zM9 7V4h6v3" />,
 				},
 				{
-					to: "/publicar",
-					label: "Publicar",
+					to: "/cupones",
+					label: "Cupones",
 					end: false,
-					icon: <TabIcon path="M12 5v14M5 12h14" />,
+					icon: <TabIcon path="M4 8h16v8H4zM9 8v8M15 12h2" />,
 				},
 				{
 					to: "/libro",
@@ -212,7 +212,7 @@ export default function MarketApp() {
 				<header className={styles.header}>
 					<NavLink to="/" className={styles.logo}>
 						PymeSolve
-						<span>Quién te lo hace</span>
+						<span>Alianzas y cupones del barrio</span>
 					</NavLink>
 					<WalletButton />
 				</header>

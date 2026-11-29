@@ -13,15 +13,15 @@ function mirada(role: Role): { kicker: string; title: string; lede: string } {
 	switch (role) {
 		case "pyme":
 			return {
-				kicker: "La pyme paga una vez",
-				title: "Encontrá quién te lo hace.",
-				lede: "Publicá lo que te falta. Si otro comercio pide lo mismo, se juntan en un solo encargo.",
+				kicker: "Alianzas sin pauta cara",
+				title: "Traé clientes con tu barrio y WhatsApp.",
+				lede: "Armá cupones de 1 solo uso con vecinos que no compiten, o dividí 1 sola campaña compartida.",
 			}
 		case "dev":
 			return {
-				kicker: "Oficios · Encargos abiertos",
-				title: "Hay encargos para tomar.",
-				lede: "Comercios que arrancan juntan un solo pedido. Lo tomás una vez y cobrás la meta completa.",
+				kicker: "Creadores · Campañas compartidas",
+				title: "1 trabajo real, pago completo.",
+				lede: "Creás 1 sola pieza o ruta compartida para comercios vecinos y cobrás tu tarifa completa al confirmar la entrega.",
 			}
 		case "admin":
 			return {
@@ -335,7 +335,6 @@ export function Problemas() {
 function MoldeListo({ molde }: { molde: Molde }) {
 	const qc = useQueryClient()
 	const [busy, setBusy] = useState(false)
-	const ahorro = Math.max(molde.soloUsdc - molde.shareUsdc, 0)
 	return (
 		<article className={styles.card}>
 			<div className={styles.cardHead}>
@@ -347,15 +346,13 @@ function MoldeListo({ molde }: { molde: Molde }) {
 			<p className={styles.meta}>{molde.letter}</p>
 			<div className={styles.split}>
 				<div className={styles.splitMain}>
-					<span>Tu parte</span>
+					<span>Aporte al grupo</span>
 					<strong>{formatUsdc(molde.shareUsdc)} USDC</strong>
 				</div>
 				<div className={styles.splitSide}>
-					<span>Solo saldría</span>
+					<span>Tarifa del molde</span>
 					<strong>{formatUsdc(molde.soloUsdc)} USDC</strong>
-					<em>
-						{molde.waiting} en cola · ahorrás {formatUsdc(ahorro)}
-					</em>
+					<em>{molde.waiting} en cola · 1 pieza compartida</em>
 				</div>
 			</div>
 			<button
