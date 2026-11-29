@@ -17,6 +17,12 @@ import styles from "../styles.module.css"
 type MetaId = "whatsapp" | "resenas" | "alianza"
 type VistaCupones = "plan" | "cupones" | "caja"
 
+function normalizeWaPhone(raw: string): string {
+	const digits = raw.replace(/\D/g, "")
+	if (!digits) return ""
+	return digits.length === 8 ? `506${digits}` : digits
+}
+
 const PLANES: Record<
 	MetaId,
 	{
@@ -84,6 +90,10 @@ export function Cupones() {
 	const [cuponCanjeId, setCuponCanjeId] = useState(
 		cuponQueryParam > 0 ? String(cuponQueryParam) : "1",
 	)
+	const [waPhone, setWaPhone] = useState("")
+	const [waMsg, setWaMsg] = useState(
+		"Hola, quiero info de las promos de esta semana",
+	)
 	const [busy, setBusy] = useState<string | null>(null)
 
 	const tituloId = useId()
@@ -92,6 +102,8 @@ export function Cupones() {
 	const usosId = useId()
 	const canjeId = useId()
 	const clienteId = useId()
+	const waPhoneId = useId()
+	const waMsgId = useId()
 
 	const lista = useQuery({
 		queryKey: ["cupones-chain"],
@@ -137,6 +149,10 @@ export function Cupones() {
 	const plan = PLANES[meta]
 	const items = lista.data ?? []
 	const activos = items.filter((c) => c.activo)
+	const waDigits = normalizeWaPhone(waPhone)
+	const waDirectUrl = waDigits
+		? `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg.trim() || "Hola")}`
+		: ""
 
 	return (
 		<section className={styles.stack}>
@@ -239,6 +255,78 @@ export function Cupones() {
 							</Link>
 						)}
 					</article>
+
+					{meta === "whatsapp" ? (
+						<article className={styles.card}>
+							<div className={styles.cardHead}>
+								<span className={styles.badge}>Enlace directo</span>
+								<span className={styles.badge}>wa.me</span>
+							</div>
+							<h2 className={styles.job}>Mandá directo a tu WhatsApp</h2>
+							<p className={styles.meta}>
+								Poné tu número (si es de Costa Rica podés poner 8 dígitos) y
+								abrí o copiá el enlace listo para pegar en redes.
+							</p>
+							<div className={styles.stack}>
+								<label htmlFor={waPhoneId}>
+									<strong>Número de WhatsApp</strong>
+								</label>
+								<input
+									id={waPhoneId}
+									type="tel"
+									inputMode="tel"
+									placeholder="Ej: 8888-8888 o +506 8888 8888"
+									value={waPhone}
+									onChange={(e) => setWaPhone(e.target.value)}
+								/>
+								<label htmlFor={waMsgId}>
+									<strong>Mensaje inicial listo</strong>
+								</label>
+								<input
+									id={waMsgId}
+									type="text"
+									value={waMsg}
+									onChange={(e) => setWaMsg(e.target.value)}
+									maxLength={140}
+								/>
+								<div className={styles.actions}>
+									<button
+										type="button"
+										className={styles.primary}
+										disabled={!waDirectUrl}
+										onClick={() => {
+											if (waDirectUrl) {
+												window.open(
+													waDirectUrl,
+													"_blank",
+													"noopener,noreferrer",
+												)
+											}
+										}}
+									>
+										{waDirectUrl ? "Ir a WhatsApp →" : "Poné un número arriba"}
+									</button>
+									<button
+										type="button"
+										disabled={!waDirectUrl}
+										onClick={() => {
+											if (!waDirectUrl) return
+											void navigator.clipboard
+												.writeText(waDirectUrl)
+												.then(() => {
+													addNotification(
+														"Enlace de WhatsApp copiado.",
+														"success",
+													)
+												})
+										}}
+									>
+										Copiar enlace
+									</button>
+								</div>
+							</div>
+						</article>
+					) : null}
 
 					<article className={styles.card}>
 						<div className={styles.cardHead}>
@@ -386,7 +474,7 @@ export function Cupones() {
 							const shareUrl = `${window.location.origin}/cupones?c=${c.id}${
 								address ? `&ref=${address}` : ""
 							}`
-							const waHref = `https://wa.me/?text=${encodeURIComponent(
+							const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
 								`${c.titulo}: ${c.premio}. Reclamá tu pase único aquí: ${shareUrl}`,
 							)}`
 							return (

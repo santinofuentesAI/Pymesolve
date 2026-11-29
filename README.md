@@ -20,9 +20,25 @@
 
 ---
 
-Una pyme entra con una meta concreta (**más mensajes de WhatsApp**, **más reseñas en Google**, o **alianzas con comercios vecinos**), recibe un plan semanal en 3 pasos y puede emitir **cupones QR en Soroban** que se queman al canjearse en caja para evitar capturas repetidas. Cuando necesita producción o estrategia, publica un pedido: si otro comercio pide algo parecido en el mismo rubro, **se juntan en un solo encargo** con retén USDC hasta confirmar **Yo lo vi**.
+## ¿Por qué existe PymeSolve?
 
-Sin extensiones ni frases semilla: con **Cavos** se entra con correo o Google y el XLM solo cubre comisiones mínimas de red. Además incluye **Dopamina** (feed vertical estilo TikTok con riel lateral de **Me sirve** / **Perfil** / **Chat** para explorar comercios, oficios y moldes) y un modelo híbrido pensado para la realidad local: **SINPE Móvil en Costa Rica** y **USDC sobre Stellar (`SEP-24`)** para talento remoto en Latinoamérica.
+### El problema
+Un negocio pequeño (una soda, una barbería, un taller) necesita más clientes todos los meses, pero hoy choca con tres paredes:
+1. **No sabe qué hacer primero:** le venden "seguidores" o paquetes caros de agencia que no se traducen en mensajes ni ventas reales.
+2. **Los cupones por WhatsApp se abusan:** si mandás una imagen con "20% de descuento", cualquiera la reenvía y la usa diez veces.
+3. **Producir contenido sale caro solo:** contratar un video, una página o una campaña por separado cuesta demasiado para un solo local.
+
+### La solución
+**PymeSolve** junta crecimiento práctico y pagos seguros en una app móvil de 440 px pensada para dueños de negocio, sin jerga técnica:
+
+1. **Plan semanal medible (`/cupones`):** elegís una meta real (**Más mensajes de WhatsApp**, **Más reseñas en Google** o **Alianza del barrio**), recibís 3 pasos concretos y armás al instante tu enlace directo a WhatsApp (`wa.me`) con mensaje listo.
+2. **Cupones QR que no se repiten (`contracts/cupones`):** emitís promos individuales o en alianza con otro local vecino; cuando el cliente llega a caja, el comercio **quema el pase en Stellar** y nadie puede reutilizar capturas.
+3. **Encargos compartidos (`contracts/pools` + retén):** si tres comercios del mismo rubro piden lo mismo (ej. un video de 20 s), se juntan en un solo encargo, dividen la cuenta y el dinero espera en **retén** hasta que alguien confirma **Yo lo vi**.
+
+### Propuesta de valor
+- **Para el comercio:** pagás una fracción del costo, medís chats y canjes reales (no likes vacíos) y cobrás local en **SINPE Móvil**.
+- **Para creadores y oficios:** cobrás la meta completa una sola vez, dejás moldes reutilizables y, si trabajás desde otro país de LATAM, podés liquidar en **USDC sobre Stellar (`SEP-24`)**.
+- **Cero fricción cripto:** con **Cavos** se entra con correo o Google (sin extensiones ni frases semilla), y el XLM solo cubre centésimas de centavo de red.
 
 ---
 
