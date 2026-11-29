@@ -5,8 +5,8 @@
 <h1 align="center">PymeSolve</h1>
 
 <p align="center">
-  <strong>Más clientes para tu negocio, pagando menos.</strong><br />
-  Te ayudamos a traer clientes por WhatsApp, crear cupones que no se pueden copiar y dividir el costo de videos o diseño con otros negocios.
+  <strong>Alianzas de barrio y cupones de 1 solo uso para atraer clientes sin quemar plata en anuncios.</strong><br />
+  Conecta comercios vecinos que no compiten para recomendarse clientes por WhatsApp, quemar cupones en caja y dividir campañas compartidas sobre Stellar.
 </p>
 
 <p align="center">
@@ -20,31 +20,23 @@
 
 ---
 
-## En 10 segundos: qué problema resuelve y cómo funciona
+## En 10 segundos: el problema real y la solución que sí funciona
 
 ### El problema
-Si tienes una soda, una barbería o un taller, conseguir clientes nuevos es difícil por tres razones muy simples:
-1. **Todo sale caro hacerlo solo:** contratar a alguien para un video, una página o anuncios cuesta mucho para un solo negocio pequeño.
-2. **Los cupones por foto se abusan:** si mandas una imagen de *"20% de descuento"* por WhatsApp, la gente la reenvía y la usa 20 veces.
-3. **Te venden humo:** muchas agencias cobran por "likes" o seguidores, pero al final no te llega ni un cliente nuevo a preguntar.
+1. **Pagar anuncios solo es caro:** la pauta digital sube cada año y una soda, barbería o taller pequeño no recupera el costo vendiendo platos o cortes individuales.
+2. **Los cupones en foto se abusan:** si mandas una imagen de *"20% de descuento"* por WhatsApp, la gente la reenvía y la usa diez veces.
+3. **Pagar "3 trabajos por el precio de 1" tampoco existe:** ningún creador serio hace tres videos distintos por una tercera parte de su tarifa.
 
-### La solución (con un ejemplo real)
-Imagina que una soda, una pulpería y un salón necesitan un video corto para promocionarse:
-- **Por separado:** cada negocio tendría que pagar **$30** por su cuenta.
-- **Con PymeSolve:** se juntan los tres en un solo pedido y **cada uno paga $10**. El creador cobra los $30 completos una sola vez, y el dinero queda guardado de forma segura hasta que entrega el trabajo.
+### La solución validada (*Cross-Promotion* + *Coalition Loyalty*)
+En el mundo real, los comercios locales crecen barato cuando **intercambian clientes con negocios vecinos que NO compiten entre sí** (los mismos clientes, distinta necesidad):
 
-Además, la app te da herramientas simples para vender más cada semana:
-1. **Botón directo a tu WhatsApp:** pones tu número y listo, los clientes te escriben directo con un mensaje ya armado.
-2. **Cupones de un solo uso:** creas un cupón (o una promo cruzada con el negocio vecino) y cuando el cliente lo usa en caja, **se quema en el sistema** para que nadie pueda volver a usar la misma captura de pantalla.
-3. **Pagas cuando ves el resultado:** si contratas a un diseñador o editor, el pago espera guardado hasta que confirmas que cumplió.
+- **Ejemplo real:** **Soda El Casado** y **Barbería El Corte** están en la misma cuadra. El que almuerza en la soda se corta el pelo en el barrio.
+  - Con **PymeSolve**, la soda entrega un **cupón único** para la barbería (y viceversa): **costo en anuncios = $0**, porque se prestan clientes de confianza mutua.
+  - Cuando el cliente llega a caja, la barbería **quema el pase en Stellar**; si alguien muestra una captura repetida, el sistema la rechaza.
+- **¿Y cuándo sí se contrata a un creador?** No para hacer 3 trabajos baratos, sino **1 sola pieza o campaña de ruta del barrio** (ej. 1 video de *"3 paradas recomendadas en Desamparados"*). El creador hace **1 trabajo y cobra su tarifa completa**, y los comercios de la ruta se reparten ese único costo.
+- **Todo termina en ventas reales:** cada negocio pone su número y obtiene un **botón directo a su WhatsApp (`wa.me`)**; en Costa Rica cobra local por **SINPE Móvil**, y si contrata talento remoto de otro país puede pagar al instante en **USDC sobre Stellar**.
 
-### ¿Por qué usa Stellar y blockchain por debajo?
-El dueño del negocio entra normal con su **correo o Google** y en Costa Rica trabaja con **SINPE Móvil**. No tiene que saber qué es una wallet ni comprar cripto.
-
-Por debajo usamos la red **Stellar** solo para cosas donde de verdad sirve:
-- **Evitar trampa en cupones:** garantiza que un cupón se use una sola vez, aunque lo compartan entre comercios vecinos.
-- **Cuidar la plata:** el dinero del grupo espera bloqueado hasta que alguien confirma la entrega.
-- **Pagar sin comisiones absurdas a talento de otros países:** si un editor está en Colombia, México o El Salvador, puede cobrar al instante en dólares digitales (**USDC**).
+> Hecha para probar en **Stellar Testnet**. La plata de prueba no tiene valor real.
 
 ---
 
@@ -58,14 +50,12 @@ Diseño móvil en columna de **440 px**, colores sólidos, bordes firmes y tres 
 
 ---
 
-## El caso que abre
+## El caso que abre: alianza del barrio + campaña única
 
-**Soda El Casado**, **Pulpería Doña Lidi** y **Salón Nidia** necesitan el mismo clip de 20 segundos: el plato contra la ventana y el nombre del local al final.
+**Soda El Casado**, **Pulpería Doña Lidi** y **Barbería El Corte** comparten clientes en la misma zona pero **no compiten entre sí**.
 
-- **Sin PymeSolve:** tres presupuestos separados (**30 USDC** cada local).
-- **Con PymeSolve:** un solo encargo (**10 USDC** cada uno, meta **30 USDC**). El oficio cobra la meta completa una vez, deja la **carta del lunes** como molde y puede volver a cobrarla con el próximo grupo.
-
-> Hecha para probar en **Stellar Testnet**. La plata de prueba no tiene valor real.
+- **Alianza sin costo en anuncios:** emiten un cupón cruzado en `/cupones`; quien almuerza en la soda recibe un pase único para la barbería que se quema en caja al escanearse.
+- **Campaña compartida justa:** cuando contratan a un creador, piden **1 solo video de ruta del barrio** (no 3 videos regalados). El creador cobra su tarifa completa una vez y los 3 comercios dividen ese único costo, protegido en retén hasta confirmar **Yo lo vi**.
 
 ---
 
