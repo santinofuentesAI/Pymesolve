@@ -5,8 +5,8 @@
 <h1 align="center">PymeSolve</h1>
 
 <p align="center">
-  <strong>Crecimiento medible, encargos compartidos y cupones QR anti-fraude para pymes.</strong><br />
-  Plataforma móvil para Costa Rica sobre Stellar Testnet, Soroban, Trustless Work y Cavos.
+  <strong>Más clientes para tu negocio, pagando menos.</strong><br />
+  Te ayudamos a traer clientes por WhatsApp, crear cupones que no se pueden copiar y dividir el costo de videos o diseño con otros negocios.
 </p>
 
 <p align="center">
@@ -20,25 +20,31 @@
 
 ---
 
-## ¿Por qué existe PymeSolve?
+## En 10 segundos: qué problema resuelve y cómo funciona
 
 ### El problema
-Un negocio pequeño (una soda, una barbería, un taller) necesita más clientes todos los meses, pero hoy choca con tres paredes:
-1. **No sabe qué hacer primero:** le venden "seguidores" o paquetes caros de agencia que no se traducen en mensajes ni ventas reales.
-2. **Los cupones por WhatsApp se abusan:** si mandás una imagen con "20% de descuento", cualquiera la reenvía y la usa diez veces.
-3. **Producir contenido sale caro solo:** contratar un video, una página o una campaña por separado cuesta demasiado para un solo local.
+Si tienes una soda, una barbería o un taller, conseguir clientes nuevos es difícil por tres razones muy simples:
+1. **Todo sale caro hacerlo solo:** contratar a alguien para un video, una página o anuncios cuesta mucho para un solo negocio pequeño.
+2. **Los cupones por foto se abusan:** si mandas una imagen de *"20% de descuento"* por WhatsApp, la gente la reenvía y la usa 20 veces.
+3. **Te venden humo:** muchas agencias cobran por "likes" o seguidores, pero al final no te llega ni un cliente nuevo a preguntar.
 
-### La solución
-**PymeSolve** junta crecimiento práctico y pagos seguros en una app móvil de 440 px pensada para dueños de negocio, sin jerga técnica:
+### La solución (con un ejemplo real)
+Imagina que una soda, una pulpería y un salón necesitan un video corto para promocionarse:
+- **Por separado:** cada negocio tendría que pagar **$30** por su cuenta.
+- **Con PymeSolve:** se juntan los tres en un solo pedido y **cada uno paga $10**. El creador cobra los $30 completos una sola vez, y el dinero queda guardado de forma segura hasta que entrega el trabajo.
 
-1. **Plan semanal medible (`/cupones`):** elegís una meta real (**Más mensajes de WhatsApp**, **Más reseñas en Google** o **Alianza del barrio**), recibís 3 pasos concretos y armás al instante tu enlace directo a WhatsApp (`wa.me`) con mensaje listo.
-2. **Cupones QR que no se repiten (`contracts/cupones`):** emitís promos individuales o en alianza con otro local vecino; cuando el cliente llega a caja, el comercio **quema el pase en Stellar** y nadie puede reutilizar capturas.
-3. **Encargos compartidos (`contracts/pools` + retén):** si tres comercios del mismo rubro piden lo mismo (ej. un video de 20 s), se juntan en un solo encargo, dividen la cuenta y el dinero espera en **retén** hasta que alguien confirma **Yo lo vi**.
+Además, la app te da herramientas simples para vender más cada semana:
+1. **Botón directo a tu WhatsApp:** pones tu número y listo, los clientes te escriben directo con un mensaje ya armado.
+2. **Cupones de un solo uso:** creas un cupón (o una promo cruzada con el negocio vecino) y cuando el cliente lo usa en caja, **se quema en el sistema** para que nadie pueda volver a usar la misma captura de pantalla.
+3. **Pagas cuando ves el resultado:** si contratas a un diseñador o editor, el pago espera guardado hasta que confirmas que cumplió.
 
-### Propuesta de valor
-- **Para el comercio:** pagás una fracción del costo, medís chats y canjes reales (no likes vacíos) y cobrás local en **SINPE Móvil**.
-- **Para creadores y oficios:** cobrás la meta completa una sola vez, dejás moldes reutilizables y, si trabajás desde otro país de LATAM, podés liquidar en **USDC sobre Stellar (`SEP-24`)**.
-- **Cero fricción cripto:** con **Cavos** se entra con correo o Google (sin extensiones ni frases semilla), y el XLM solo cubre centésimas de centavo de red.
+### ¿Por qué usa Stellar y blockchain por debajo?
+El dueño del negocio entra normal con su **correo o Google** y en Costa Rica trabaja con **SINPE Móvil**. No tiene que saber qué es una wallet ni comprar cripto.
+
+Por debajo usamos la red **Stellar** solo para cosas donde de verdad sirve:
+- **Evitar trampa en cupones:** garantiza que un cupón se use una sola vez, aunque lo compartan entre comercios vecinos.
+- **Cuidar la plata:** el dinero del grupo espera bloqueado hasta que alguien confirma la entrega.
+- **Pagar sin comisiones absurdas a talento de otros países:** si un editor está en Colombia, México o El Salvador, puede cobrar al instante en dólares digitales (**USDC**).
 
 ---
 
