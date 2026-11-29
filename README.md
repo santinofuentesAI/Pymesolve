@@ -97,11 +97,13 @@ La navegación inferior y el flujo completo cambian según quién entra. El sele
 | --- | --- | --- |
 | **Cuenta** | Cavos (correo / Google) o wallet | La dirección `G…` que firma. La llave nunca la ve la app. |
 | **Contrato `pools`** | Stellar Testnet (Scaffold) | Quién se unió, cuánto comprometió, quién tomó el oficio, estado y dirección del retén. |
-| **Retén** | Trustless Work (`@trustless-work/escrow`) | Mantiene el USDC bloqueado hasta la carta y la mayoría de **Yo lo vi**. |
+| **Contrato `cupones`** | Stellar Testnet (Soroban) | Cupones QR y alianzas de referidos entre comercios vecinos que se queman al canjearse. |
+| **Retén** | Trustless Work (`@trustless-work/escrow`) | Mantiene el USDC bloqueado hasta la carta y la mayoría de **Yo lo vi**; riel híbrido SINPE local + USDC remoto (`SEP-24`). |
 | **Mesa local** | `server/` (`node:http` + `node:sqlite`) | Nombres, barrio, chats, «Me sirve», Drive, altas y el Libro visible. |
 | **IA local (opcional)** | Ollama (`gemma4:e2b`) | Redacta resúmenes de gemelos y viñetas; con fallback a plantillas. Nunca firma ni mueve dinero. |
 
 - **Contrato `pools` desplegado en Testnet:** [`CDMSG23ZH5L7YKSGZ2EN4RGFI65OU4DGVOAKUDTXEGWSWPA2U23BH3RU`](https://stellar.expert/explorer/testnet/contract/CDMSG23ZH5L7YKSGZ2EN4RGFI65OU4DGVOAKUDTXEGWSWPA2U23BH3RU)
+- **Contrato `cupones` desplegado en Testnet:** [`CAZB2YF3QW565VYOFTRBGBYEN4KNWBVK6KUYMRSGZVONADK7WQILIN7G`](https://stellar.expert/explorer/testnet/contract/CAZB2YF3QW565VYOFTRBGBYEN4KNWBVK6KUYMRSGZVONADK7WQILIN7G)
 
 ---
 
@@ -141,7 +143,7 @@ Abrí [`http://localhost:5173`](http://localhost:5173). La primera compilación 
 ├── app/                Frontend React 19 + Vite (PymeSolve en app/src/market/)
 ├── app-lib/            Red, wallet kit, Friendbot y clientes generados
 ├── api/                Entrada serverless para despliegue en Vercel (/api/*)
-├── contracts/          Contratos Soroban en Rust (pools, fondos, reputation)
+├── contracts/          Contratos Soroban en Rust (pools, cupones, fondos, reputation)
 ├── server/             Mesa local en Node (HTTP + SQLite + matching + Gemma)
 ├── pitch/              Presentación interactiva en 13 láminas (pitch/index.html)
 ├── docs/images/        Banners, diagramas y capturas para documentación

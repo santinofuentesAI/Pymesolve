@@ -1,4 +1,4 @@
-import { pools } from "@stellar-scaffold/app-lib/clients"
+import { cupones, pools } from "@stellar-scaffold/app-lib/clients"
 import { hashBytes } from "./carta"
 
 export const STROOPS = 10_000_000
@@ -194,6 +194,94 @@ export async function chainMarkResolved(
 			dev_amount: toStroops(devAmountUsdc),
 		},
 		{ publicKey: address },
+	)
+	return send(tx, signTransaction)
+}
+
+export type CuponChain = Awaited<
+	ReturnType<typeof cupones.listar>
+>["result"][number]
+
+export const CUPONES_CONTRACT_ID = cupones.options.contractId
+
+export async function chainListCupones(): Promise<CuponChain[]> {
+	const res = await cupones.listar()
+	return res.result
+}
+
+export async function chainReferidosDe(address: string): Promise<number> {
+	const res = await cupones.referidos_de({ referente: address })
+	return res.result
+}
+
+export async function chainEmitirCupon(
+	address: string,
+	signTransaction: SignTx,
+	input: {
+		aliado?: string
+		titulo: string
+		premio: string
+		usosMax: number
+	},
+) {
+	const tx = await cupones.emitir(
+		{
+			emisor: address,
+			aliado: input.aliado?.trim() || undefined,
+			titulo: input.titulo.trim(),
+			premio: input.premio.trim(),
+			usos_max: input.usosMax,
+		},
+		{ publicKey: address },
+	)
+	return send(tx, signTransaction)
+}
+
+export async function chainReclamarCupon(
+	address: string,
+	signTransaction: SignTx,
+	cuponId: number,
+	referidoPor?: string,
+) {
+	const tx = await cupones.reclamar(
+		{
+			cupon_id: cuponId,
+			cliente: address,
+			referido_por: referidoPor?.trim() || undefined,
+		},
+		{ publicKey: address },
+	)
+	return send(tx, signTransaction)
+}
+
+export async function chainCanjearCupon(
+	operador: string,
+	signTransaction: SignTx,
+	cuponId: number,
+	cliente: string,
+) {
+	const tx = await cupones.canjear(
+		{
+			cupon_id: cuponId,
+			cliente: cliente.trim(),
+			operador,
+		},
+		{ publicKey: operador },
+	)
+	return send(tx, signTransaction)
+}
+
+export async function chainDesactivarCupon(
+	emisor: string,
+	signTransaction: SignTx,
+	cuponId: number,
+) {
+	const tx = await cupones.desactivar(
+		{
+			cupon_id: cuponId,
+			emisor,
+		},
+		{ publicKey: emisor },
 	)
 	return send(tx, signTransaction)
 }

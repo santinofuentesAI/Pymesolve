@@ -9,6 +9,7 @@ import { Altas } from "./pages/Altas"
 import { Asistente } from "./pages/Asistente"
 import { AsistenteCaso } from "./pages/AsistenteCaso"
 import { Chats } from "./pages/Chats"
+import { Cupones } from "./pages/Cupones"
 import { Dopamina } from "./pages/Dopamina"
 import { Encargo } from "./pages/Encargo"
 import { Encargos } from "./pages/Encargos"
@@ -220,6 +221,7 @@ export default function MarketApp() {
 					<Routes>
 						<Route path="/" element={homeOf(role)} />
 						<Route path="/dopamina" element={<Dopamina />} />
+						<Route path="/cupones" element={<Cupones />} />
 						<Route path="/encargos" element={<Encargos />} />
 						<Route path="/encargo/:id" element={<Encargo />} />
 						<Route path="/chats" element={<Chats />} />

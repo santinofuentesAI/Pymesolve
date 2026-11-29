@@ -303,16 +303,30 @@ export function Problemas() {
 			{molde ? <MoldeListo molde={molde} /> : null}
 
 			{role !== "admin" ? (
-				<Link to="/dopamina" className={styles.invite}>
-					<span className={styles.inviteBody}>
-						<span className={styles.kicker}>Dopamina · feed vertical</span>
-						<strong>
-							{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
-						</strong>
-						<em>Deslizá vertical tipo TikTok y guardá quien te sirve.</em>
-					</span>
-					<span className={styles.badge}>Abrir</span>
-				</Link>
+				<>
+					<Link to="/cupones" className={styles.invite}>
+						<span className={styles.inviteBody}>
+							<span className={styles.kicker}>
+								Plan semanal · Cupones QR Stellar
+							</span>
+							<strong>Hacete conocer sin humo</strong>
+							<em>
+								3 acciones de marketing medible y cupones del barrio en cadena.
+							</em>
+						</span>
+						<span className={styles.badge}>Abrir</span>
+					</Link>
+					<Link to="/dopamina" className={styles.invite}>
+						<span className={styles.inviteBody}>
+							<span className={styles.kicker}>Dopamina · feed vertical</span>
+							<strong>
+								{role === "dev" ? "Pasar comercios" : "Pasar oficios"}
+							</strong>
+							<em>Deslizá vertical tipo TikTok y guardá quien te sirve.</em>
+						</span>
+						<span className={styles.badge}>Abrir</span>
+					</Link>
+				</>
 			) : null}
 		</section>
 	)
